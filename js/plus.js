@@ -56,7 +56,7 @@ function pullN(k,n,free){const c=bxC(k,n);if(free){if(!bxFree(k))return null;S.d
 const BSUM=[[10,{kg:3,m:200}],[30,{kw:3,kp:2,kc:3,q:15}],[60,{ks:2,co:12}],[100,{ks:3,kp:5,m:800}],[200,{gs:1,ks:5,co:40}]];
 
 /* ---------- 스테이지 별: 난이도 셋, 별 셋씩 ---------- */
-let dif=0;const HM=[['보통','#4cc06f'],['어려움','#ffa51f'],['악몽','#ff5136']],HMh=[1,2.4,5.5],HMd=[1,1.35,1.8];
+let dif=0;const HM=[['보통','#4cc06f'],['어려움','#ffa51f'],['악몽','#ff5136']],HMh=[1,2.4,5.5],HMd=[1,1.35,1.8],HMp=[1,1.5,2.2];
 const stC=(st,h)=>[['격추하기',()=>1],[['체력 절반 이상 남기기',g=>g.p.hp>=maxhp()*.5],['8번 이하로 맞기',g=>g.hits<=8],['한 번도 추락하지 않기',g=>!g.rv],['4번 이하로 맞기',g=>g.hits<=4]][(st-1+h)%4],[['무기 1개 이상 초월하기',g=>Object.values(g.W).some(w=>w.evo)],['필살기 3번 이하로 쓰기',g=>g.ul<=3],['보스를 25초 안에 격추하기',g=>g.bkt<=25],['패시브 4개 이상 갖추기',g=>Object.keys(g.ps).length>3],['무기 3개 이하로 이기기',g=>Object.keys(g.W).length<4],['전설 강화 1번 이상 고르기',g=>g.lgn>0]][(st-1+h*2)%6]];
 const stG=(h,st,j)=>!!S.ms[h+'_'+st+'_'+j]||(!h&&!j&&S.stage>=st),stN=(h,st)=>[0,1,2].filter(j=>stG(h,st,j)).length,hmOk=(h,st)=>!h||stN(h-1,st)>2,CHN=10,CHS=LAST/CHN,chSt=(h,c)=>{let n=0;for(let i=1;i<=CHN;i++)n+=stN(h,c*CHN+i);return n};
 const stAll=()=>{let n=0;for(let h=0;h<3;h++)for(let s=1;s<=LAST;s++)n+=stN(h,s);return n},SPW=()=>stAll()/15|0;
@@ -102,6 +102,6 @@ function plusBonus(b){for(const k of['life','ults','lvs','wing'])b[k]=num(b[k]);
  for(const i in SETG){const n=setN(+i);for(const[c,k,v]of SETG[i][2])if(n>=c)addB(b,k,v)}
  ['el_ele','el_poi','el_fire','el_ice','el_lit'].forEach((k,j)=>addB(b,k,.2*pl(6+j)));b.wing+=.5*pl(11);PILOTS.forEach((p,i)=>{const w=pl(i);if(w)for(let j=0;j<stp(p.id);j++)addB(b,p.st[j][0],p.st[j][1]*w)});
  for(const k in RES)if(RES[k].b)addB(b,RES[k].b[0],RES[k].b[1]*num(S.rs[k]));for(const k in TWN)if(TWN[k].b)addB(b,TWN[k].b[0],TWN[k].b[1]*tL(k));
- ZOD.forEach((z,i)=>{if(awk()>=(i+1)*7)addB(b,z[1],z[2])});for(const s of SETS)if(S.gg['set_'+s[0]])addB(b,s[3],s[4]);const p=SPW();b.atk+=p*.02;b.hp+=p*5;squadBonus(b);b.dr=Math.min(.7,b.dr);b.soft=Math.min(.6,b.soft);b.inv=Math.min(2.5,b.inv);return b}
+ ZOD.forEach((z,i)=>{if(awk()>=(i+1)*7)addB(b,z[1],z[2])});for(const s of SETS)if(S.gg['set_'+s[0]])addB(b,s[3],s[4]);const p=SPW();b.atk+=p*.02;b.hp+=p*5;squadBonus(b);foBonus(b);b.dr=Math.min(.7,b.dr);b.soft=Math.min(.6,b.soft);b.inv=Math.min(2.5,b.inv);return b}
 const power=()=>{const b=bonus();return Math.round(900*(1+b.atk)*(1+b.rate)*(1+b.crit)*(1+b.boss*.4)+b.hp*7+vs(S.wl)*18+vs(S.wa)*120+vs(S.ds)*25+sum(cEq().map(i=>cL(i)*CDS[i][1]*22)))};
 const WAC=[15,40,90],WAL=[5,8,10],waOk=k=>num(S.wa[k])<3&&WL(k)>=WAL[num(S.wa[k])]&&have('co')>=WAC[num(S.wa[k])];

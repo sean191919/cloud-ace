@@ -20,21 +20,23 @@ function give(r){const o=[];for(const k in r){const n=Math.round(r[k]);if(!n)con
 const addR=(a,b,m=1)=>{for(const k in b)a[k]=(a[k]||0)+b[k]*m;return a};
 
 /* ---------- 기록: 날마다, 주마다, 전체 ---------- */
-const fresh=()=>{const d=DAY(),w=WEEK(),s=SEAS(),e=EVID();if(num(S.dy.i)<d)S.dy={i:d,c:{},g:{}};if(num(S.wk.i)<w)S.wk={i:w,c:{},g:{}};if(num(S.ps.i)<s)S.ps={i:s,x:0,g:{}};if(num(S.ev.i)<e)S.ev={i:e,e:0,s:0,g:{}};if(!S.fs)S.fs=d};
+const fresh=()=>{const d=DAY(),w=WEEK(),s=SEAS(),e=EVID();if(num(S.dy.i)<d)S.dy={i:d,c:{},g:{}};if(num(S.wk.i)<w)S.wk={i:w,c:{},g:{}};if(num(S.ps.i)<s)S.ps={i:s,x:0,g:{}};if(num(S.ev.i)<e)S.ev={i:e,e:0,s:0,g:{}};if(!S.fs)S.fs=d;S.dy.c.log=1};
 function cnt(k,n=1){fresh();for(const o of[S.dy.c,S.wk.c,S.tot])o[k]=num(o[k])+n}
 
 /* ---------- 임무와 패스 ---------- */
 /* 일일 임무는 아래에서 날마다 8개, 주간 임무는 주마다 9개가 나온다: [세는 값, 제목, 목표, 보상] */
 const MD0=[['run','출격하기',3,{m:80,kg:1}],['win','스테이지나 도전 이기기',2,{g:400,kw:1}],['kill','적 물리치기',800,{m:60,q:6}],['pat','순찰 보상 받기',1,{g:300,wo:10}],['dun','던전 들어가기',2,{m:80,so:10}],['up','아무거나 성장시키기',5,{st:20,q:6}],
- ['box','뽑기 하기',5,{m:120,st:10}],['chal','도전 하기',1,{co:2,st:15}],['elite','정예 물리치기',4,{q:9,g:300}],['boss','보스 격추하기',2,{co:3,m:50}],['ult','필살기 쓰기',6,{m:60,kc:1}],['brk','돌파 고르기',8,{w:6,g:300}],['leg','전설 등급 고르기',3,{kw:1,m:50}],['evo','초월하기',1,{kd:1,co:2}],['merge','장비 합성하기',1,{kg:1,q:6}],['enh','장비 강화하기',3,{q:9,g:200}],['tw','기지 자원 거두기',2,{wo:12,so:8}],['whl','돌림판 돌리기',1,{m:60,cp:1}]],
+ ['box','뽑기 하기',5,{m:120,st:10}],['chal','도전 하기',1,{co:2,st:15}],['elite','정예 물리치기',4,{q:9,g:300}],['boss','보스 격추하기',2,{co:3,m:50}],['ult','필살기 쓰기',6,{m:60,kc:1}],['brk','돌파 고르기',8,{w:6,g:300}],['leg','전설 등급 고르기',3,{kw:1,m:50}],['dice','운에 맡겨 고르기',3,{kc:1,m:50}],['fuse','무기 합체하기',1,{kw:1,co:2}],['evo','초월하기',1,{kd:1,co:2}],['merge','장비 합성하기',1,{kg:1,q:6}],['enh','장비 강화하기',3,{q:9,g:200}],['tw','기지 자원 거두기',2,{wo:12,so:8}],['whl','돌림판 돌리기',1,{m:60,cp:1}],['pk','공짜 충전 하기 (무료 꾸러미)',1,{m:100}]],
  MW0=[['run','출격하기',20,{ks:1,m:300}],['win','스테이지나 도전 이기기',12,{kg:5,g:3000}],['kill','적 물리치기',8000,{kw:4,q:30}],['boss','보스 격추하기',15,{co:15,m:200}],['up','아무거나 성장시키기',35,{q:40,g:3000}],['chal','도전 하기',6,{st:120,kc:4}],['dun','던전 들어가기',14,{ks:1,q:30}],['box','뽑기 하기',50,{ks:1,m:300}],['elite','정예 물리치기',40,{kp:3,co:8}],['evo','초월하기',8,{kd:3,d:10}],['merge','장비 합성하기',10,{kg:5,q:30}],['tw','기지 자원 거두기',10,{wo:80,so:60}],['brk','돌파 고르기',60,{w:25,kw:2}]];
 const seedPick=(a,n,sd)=>a.map((x,i)=>[Math.abs(Math.sin((sd+1)*(i+3)*12.9898)*43758.5453)%1-(i<2?1:0),x]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);
-const MDs=()=>seedPick(MD0,8,DAY()),MWs=()=>seedPick(MW0,9,WEEK());
+const MLOG=['log','게임 접속하기',1,{g:300}],MDs=()=>[MLOG,...seedPick(MD0,8,DAY())],MWs=()=>seedPick(MW0,9,WEEK());
 /* 반복 임무: 채울 때마다 끝없이 받는다 */
 const RPT=[['kill','적 물리치기',3000,{m:120,g:600}],['run','출격',10,{kg:2,q:12}],['boss','보스 격추',10,{co:5,kw:1}],['dun','던전 들어가기',10,{wo:40,so:30,q:12}],['box','뽑기',40,{ks:1}],['up','성장시키기',40,{m:200,st:30}],['brk','돌파 고르기',40,{w:12,kc:2}],['elite','정예 물리치기',30,{kp:2,pa:6}]],rpN=r=>Math.max(0,Math.floor(num(S.tot[r[0]])/r[2])-num(S.gg['rp_'+r[0]]));
-const DP=20,WP=60,ACT=[[40,{g:400,m:80}],[80,{st:30,w:6,q:9,kc:1}],[120,{kg:2,kw:1,kp:1}],[160,{m:250,co:4,tk:2}]];
-const PLV=100,PMAX=50,passLv=()=>Math.min(PMAX,num(S.ps.x)/PLV|0);
-const passR=(l,a)=>a?(l%10===0?{ks:2,co:15,m:500}:l%5===0?{kg:5,kp:3,sk:15}:[{m:150,kg:1},{st:40,kw:1},{pa:12,q:15},{d:8,kd:1}][l%4]):(l%10===0?{co:8,ks:1}:l%5===0?{m:200,kw:2}:[{g:600,q:6},{w:5,wo:15},{pa:5,so:10},{st:15,kg:1}][l%4]);
+const DP=20,WP=60,ACT=[[20,{g:400}],[40,{m:80,q:9}],[60,{st:30,w:6,kc:1}],[80,{kg:2,kw:1,kp:1}],[100,{m:250,co:4,tk:2}]],ACTW=[[20,{g:3000}],[40,{m:300,st:60}],[60,{kg:4,kw:3}],[80,{co:10,kd:4}],[100,{ks:2,m:600}]];
+const PLV=100,PMAX=100,PRC=500,passLv=()=>Math.min(PMAX,num(S.ps.x)/PLV|0);
+/* 셋째 줄: 프리미엄. 출격 점수는 하루 PRC점까지 */
+const passP=l=>l%10===0?{ks:2,co:10}:l%5===0?{kp:3,kd:2}:[{kg:2},{m:120},{kw:2},{kc:2}][l%4],passRun=win=>{const n=Math.max(0,Math.min(win?35:20,PRC-num(S.dy.c.psx)));S.dy.c.psx=num(S.dy.c.psx)+n;S.ps.x=num(S.ps.x)+n;return n};
+const passR=(l,a)=>a===2?passP(l):a?(l%10===0?{ks:2,m:500}:l%5===0?{kg:5,sk:15}:[{m:150,kg:1},{st:40,kw:1},{pa:12,q:15},{d:8,kd:1}][l%4]):(l%10===0?{co:8,ks:1}:l%5===0?{m:200,kw:2}:[{g:600,q:6},{w:5,wo:15},{pa:5,so:10},{st:15,kg:1}][l%4]);
 const growR=(l,a)=>a?{m:150+l*5,co:l%5===0?10:3}:{g:200+l*60,w:3+(l/5|0)};
 /* 업적: [이름표, 제목, 목표들, 묶음]. 이름표는 저장에 쓰이니 바꾸지 않는다 */
 const ACH=[['stage','스테이지 격추',[1,5,10,15,20,30,40,50,60,70,80,90,100],'전투'],['run','출격',[5,30,100,300,800],'전투'],['kill','적 물리치기',[1e3,5e3,2e4,6e4,15e4,4e5],'전투'],['elite','정예 물리치기',[5,30,100,300,800],'전투'],['boss','보스 격추',[3,15,50,120,300],'전투'],['ult','필살기 쓰기',[10,60,200,600,1500],'전투'],['best','끝없는 하늘에서 버틴 초',[180,300,600,900,1500,2400],'전투'],['nohit','한 번도 안 맞고 이기기',[1,5,15,40],'전투'],['ms','스테이지 별 모으기',[10,30,60,100,180,300,500,900],'전투'],
@@ -69,12 +71,13 @@ const CH={tower:{n:'하늘탑',s:2,d:'짧은 판으로 한 층씩 올라가요. 
  hunt:{n:'보스 토벌',s:5,d:'60초 동안 거대 보스를 때려요. 부순 만큼 별핵을 받아요.',day:2},
  dgold:{n:'황금 동굴',s:1,m:'swarm',lim:45,ic:13,d:'45초 동안 버티면 금화를 많이 받아요. 적이 금화를 떨어뜨려요.',day:2,dun:1},dbp:{n:'설계도 창고',s:1,m:'elite',lim:80,ic:15,d:'80초 안에 정예 셋을 격추하면 장비 강화용 설계도를 받아요.',day:2,dun:1},
  dgem:{n:'다이아 광산',s:2,m:'rain',lim:45,ic:14,d:'쏟아지는 다이아 원석을 부수며 45초를 버텨요.',day:2,dun:1},dwood:{n:'버려진 정거장',s:2,m:'swarm',lim:50,ic:16,d:'50초를 버티면 기지를 키울 합금판과 연료 전지를 받아요.',day:2,dun:1},
- dpil:{n:'조종사 수련장',s:4,m:'elite',lim:80,ic:17,d:'정예 셋을 격추하면 조종사 조각과 초대장을 받아요.',day:2,dun:1},dcore:{n:'별핵 심연',s:5,m:'boss',lim:75,ic:21,d:'75초 안에 심연의 보스를 격추하면 각성용 별핵을 받아요.',day:2,dun:1}};
+ dpil:{n:'조종사 수련장',s:4,m:'elite',lim:80,ic:17,d:'정예 셋을 격추하면 조종사 조각과 초대장을 받아요.',day:2,dun:1},dcore:{n:'별핵 심연',s:5,m:'boss',lim:75,ic:21,d:'75초 안에 심연의 보스를 격추하면 각성용 별핵을 받아요.',day:2,dun:1},
+ dast:{n:'운석 폭격',s:3,m:'ast',lim:75,ic:21,d:'갑옷을 두른 운석을 75초 안에 모두 부수면 보상 시간이 열려요.',day:2,dun:1}};
 const DUN=Object.keys(CH).filter(k=>CH[k].dun),DMX=45,dun2=k=>DUN[DAY()%DUN.length]===k,dunX=k=>num(S.dy.c['x_'+k]),DXC=80;
 const RULE={fast:'적 총알이 1.3배 빨라요',few:'무기를 2개까지만 실어요',half:'체력이 절반이에요',swarm:'적이 1.6배 자주 와요',crit:'치명타 확률이 25% 높아요',glass:'주는 피해 1.5배, 받는 피해 1.6배',slow:'공격 속도가 25% 느려요'},SR=['fast crit','few glass','swarm crit','half glass','fast slow','few swarm','half crit','glass swarm','fast few','slow half','swarm fast','few half','glass fast','slow swarm','half few'].map(s=>s.split(' '));
 const chLv=k=>CH[k].dun?Math.min(DMX,num(S.ch[k])+1):k==='tower'?num(S.ch.tower)+1:k==='meteor'||k==='space'?num(S.ch[k])+1:k==='rank'?num(S.ch.rank)+1:k==='star'?Math.min(SR.length,Object.keys(S.sc).filter(i=>S.sc[i]>0).length+1):Math.max(1,S.stage);
 const chStage=(k,l)=>clamp(Math.round(CH[k].dun?1+(l-1)*2.2:k==='rank'?RKS[l-1]:k==='tower'?1+l*.7:k==='meteor'?1+l*1.2:k==='star'?1+l*1.8:k==='space'?2+l:l),1,LAST);
-const dunR=(k,l)=>({dgold:{g:Math.round((600+l*450)*(1+bonus().gold)),q:4},dbp:{q:15+l*5},dgem:{m:150+l*30},dwood:{wo:20+l*7,so:14+l*5},dpil:{pf:5+l,kp:1},dcore:{co:5+l*2,pa:3+l}})[k];
+const dunR=(k,l)=>({dgold:{g:Math.round((600+l*450)*(1+bonus().gold)),q:4},dbp:{q:15+l*5},dgem:{m:150+l*30},dwood:{wo:20+l*7,so:14+l*5},dpil:{pf:5+l,kp:1},dcore:{co:5+l*2,pa:3+l},dast:{g:Math.round((400+l*320)*(1+bonus().gold)),m:80+l*15,q:6+l*2,co:2+(l>>1)}})[k];
 const chR=(k,l,x=1)=>CH[k].dun?addR({},dunR(k,l),dun2(k)?2:1):k==='tower'?addR({m:60,st:12,co:l%5===0?6:1},l%10===0?{b:3,d:12}:{}):k==='meteor'?{pa:8+l*2,g:100+l*40}:k==='space'?{w:6+l,cp:2,d:3+(l>>1)}:k==='star'?{st:20*x,sk:6*x,d:3*x}:{co:x*2,st:x*6,g:x*80};
 const chLeft=k=>CH[k].day?Math.max(0,CH[k].day+dunX(k)-num(S.dy.c['c_'+k])):99;
 function chStart(k,l){fresh();if(chLeft(k)<=0)return;start(chStage(k,l),false,null,{k,l,ru:k==='star'?SR[l-1]:k==='rank'?RKR[l-1]:[]})}
@@ -87,7 +90,7 @@ function chInit(){const c=G.ch;if(!c)return;const r=c.ru;G.el=0;
 function meteors(){const n=1+(R()<.35+G.ch.l*.03?1:0);for(let i=0;i<n;i++)foe('mete',rnd(20,W-20),-30-i*40,{vy:rnd(130,190)+G.ch.l*5,vx:rnd(-30,30),r:rnd(14,25)})}
 /* 끝: 도전 결과. 돌려주는 값은 [제목, 표, 보상] */
 function chEnd(win){const g=G,c=g.ch,k=c.k,r={};let t=win?'도전 성공!':'도전 실패',rows=[];cnt(CH[k].dun?'dun':'chal');if(win)cnt('win');
- if(CH[k].dun){if(win)S.ch[k]=Math.max(num(S.ch[k]),c.l);addR(r,chR(k,c.l),win?1:.3);rows.push(['난이도',c.l+'단계'],['물리친 적',fmt(g.kills)]);if(dun2(k))rows.push(['오늘의 던전','보상 2배'])}
+ if(CH[k].dun){if(win)S.ch[k]=Math.max(num(S.ch[k]),c.l);addR(r,chR(k,c.l),win?1:.3);rows.push(['난이도',c.l+'단계'],['물리친 적',fmt(g.kills)]);if(k==='dast'&&g.gold){addR(r,{g:g.gold});rows.push(['주운 금화',fmt(g.gold)])}if(dun2(k))rows.push(['오늘의 던전','보상 2배'])}
  if(k==='rank'&&win){S.ch.rank=Math.max(num(S.ch.rank),c.l);addR(r,rkR(c.l));t=`${RKN[c.l]} 승급!`}
  if(CH[k].day)S.dy.c['c_'+k]=num(S.dy.c['c_'+k])+1;
  if(k==='tower'&&win){S.ch.tower=Math.max(num(S.ch.tower),c.l);addR(r,chR(k,c.l))}
@@ -146,7 +149,7 @@ const PART={atk:['출력 톱니',l=>`모든 피해 +${l*4}%`],rate:['냉각 톱�
 const SNC=[20,30,50,80,120],SNN={"gun":"황금 장대비","saw":"태양을 베는 달","shot":"축제의 일갈","rocket":"붉은 추적자","flame":"용의 설교자","meteor":"별빛 사형선고","ice":"수정 송곳","orb":"눈보라 파수꾼","bolt":"황금 이빨","hole":"보랏빛 심연","tesla":"백열의 분노","laser":"일곱 빛 시선","blade":"푸른 월광참","drone":"흰 까마귀의 눈","acid":"에메랄드 피","cloud":"숲의 장례","lance":"황금 사냥꾼","bubble":"진주빛 숨","fwork":"유성 장송곡","prism":"오로라 조각","mine":"황금 가시무덤","drill":"붉은 산을 뚫는 자","ball":"하얀 벼락","hammer":"황금 분쇄자"};
 const DXT=[50,200,600,1500,4000],DXB=[1,5,15,40,100],dxN=(k,b)=>(b?DXB:DXT).filter(x=>num(S.fk[k])>=x).length,dxAll=()=>sum(Object.keys(S.fk).map(k=>dxN(k,k[0]==='B')));
 /* 도감 칸: [이름표, 채운 단계, 단계마다 받을 보상]. 채운 기록은 S.dx, 받은 단계는 S.dxg */
-const evFor=k=>Object.keys(EVV).filter(v=>!EVV[v][3]||WEAP[k].af.includes(EVV[v][3])),FOES=()=>Object.keys(FOE).filter(k=>!['rock','slim','mete'].includes(k));
+const evFor=k=>Object.keys(EVV).filter(v=>!EVV[v][3]||WEAP[k].af.includes(EVV[v][3])),FOES=()=>Object.keys(FOE).filter(k=>!['rock','slim','mete','ast','arm'].includes(k));
 const DXL={dex:()=>[...FOES().map(k=>['f_'+k,dxN(k,0),i=>({m:40+i*30,co:i>2?3:0})]),...BOSS.map((_,i)=>['f_B'+i,dxN('B'+i,1),j=>({m:80+j*40,co:1+j})])],
  dxw:()=>Object.keys(WEAP).flatMap(k=>[['w_'+k,{m:50}],...Object.keys(WEAP[k].br).map(b=>['b_'+k+'_'+b,{m:30,w:2}]),...evFor(k).map(v=>['v_'+k+'_'+v,{m:60,co:2}])].map(([a,r])=>[a,S.dx[a]?1:0,()=>r])),
  dxg:()=>[...Object.keys(PAS).map(k=>['p_'+k,S.dx['p_'+k]?1:0,()=>({m:40})]),...PLANES.concat(PILOTS).map(p=>['o_'+p.id,S.own[p.id]?1:0,()=>({m:100})]),...SLOT.flatMap(s=>[0,1,2,3,4,5].map(i=>['g_'+s[0]+i,S.got[s[0]+i]?1:0,()=>({m:40})])),...WING.map(w=>['d_'+w.id,num(S.ds[w.id])?1:0,()=>({m:80,d:3})]),...CHIP.map(c=>['h_'+c[0],num(S.cp[c[0]])?1:0,()=>({m:40})])]};
@@ -165,12 +168,12 @@ const DIG=25,DIGN=4,digR=i=>{const v=Math.abs(Math.sin((WEEK()+1)*(i+7)*78.233)*
 function metaBonus(b){const q=k=>num(S.pr[k]);b.atk+=q('atk')*.04+dxAll()*.01+sum(PLANES.map(p=>stp(p.id)))*.02+stp(PLANES[S.plane].id)*.04;b.hp+=q('hp')*12+sum(PILOTS.map(p=>stp(p.id)))*5;b.atk+=sum(PILOTS.map(p=>stp(p.id)))*.01;b.rate+=q('rate')*.015;b.crit+=q('crit')*.01;b.dr+=q('dr')*.015;b.ult+=q('ult')*.06;b.atk+=ttl()*.03;b.hp+=ttl()*10;b.wx={};for(const k in WEAP)b.wx[k]=dxW(k);b.el={};for(const k of S.cq){const v=cPct(k)/100;if(k==='all')b.atk+=v;else if(k==='big')b.boss+=v;else b.el[k]=v}for(let i=0;i<awk();i++){const a=AWK[i%AWK.length];b[a[0]]+=a[1]}return b}
 
 /* ---------- 저장 합치기 ---------- */
-const metaBlank=()=>({cu:{},tot:{},dy:{i:0,c:{},g:{}},wk:{i:0,c:{},g:{}},ps:{i:0,x:0,g:{}},ev:{i:0,e:0,s:0,g:{}},gg:{},ac:{},at:0,ad:0,fs:0,fg:{},pt:0,ch:{},sc:{},pk:{},df:{},ds:{},dq:[],ss:{},sq:[],bq:[],pr:{},sn:{},sw:'',fk:{},dx:{},dxg:{},cp:{},cq:[],ie:{},iu:{},gx:{},eg:{},pf:{},tw:{},tc:{},wa:{},wi:{},ms:{},cd:{},cl:{},cs:[0,6,18],m7:0,fq:[],fi:0,ta:{},bw:{}});
+const metaBlank=()=>({cu:{},tot:{},dy:{i:0,c:{},g:{}},wk:{i:0,c:{},g:{}},ps:{i:0,x:0,g:{}},ev:{i:0,e:0,s:0,g:{}},gg:{},ac:{},at:0,ad:0,fs:0,fg:{},pt:0,ch:{},sc:{},pk:{},df:{},ds:{},dq:[],ss:{},sq:[],bq:[],pr:{},sn:{},sw:'',fk:{},dx:{},dxg:{},cp:{},cq:[],ie:{},iu:{},gx:{},eg:{},pf:{},tw:{},tc:{},wa:{},wi:{},ms:{},cd:{},cl:{},cs:[0,6,18],m7:0,fo:{},fq:[],fi:0,ta:{},bw:{}});
 function metaMerge(o,a,b,s){const mm=(x={},y={})=>{const r={};for(const k of new Set([...Object.keys(x||{}),...Object.keys(y||{})]))r[k]=Math.max(num(x?.[k]),num(y?.[k]));return r},per=(x,y)=>{x=x||{i:0};y=y||{i:0};if(num(x.i)!==num(y.i)){const z=num(x.i)>num(y.i)?x:y;return per(z,z)}const r={i:num(x.i),c:mm(x.c,y.c),g:mm(x.g,y.g)};for(const k of['x','e','s'])r[k]=Math.max(num(x[k]),num(y[k]));return r};
- for(const k of['cu','tot','gg','ac','fg','ch','sc','pk','df','ds','ss','pr','sn','fk','dx','dxg','cp','ie','iu','gx','pf','tw','tc','wa','ms','cd','cl','ta','bw'])o[k]=mm(a[k],b[k]);for(const k of['dy','wk','ps','ev'])o[k]=per(a[k],b[k]);for(const k of['at','ad','pt'])o[k]=Math.max(num(a[k]),num(b[k]));const f=[num(a.fs),num(b.fs)].filter(Boolean);o.fs=f.length?Math.min(...f):0;
+ for(const k of['cu','tot','gg','ac','fg','ch','sc','pk','df','ds','ss','pr','sn','fk','dx','dxg','cp','ie','iu','gx','pf','tw','tc','wa','ms','cd','cl','ta','bw','fo'])o[k]=mm(a[k],b[k]);for(const k of['dy','wk','ps','ev'])o[k]=per(a[k],b[k]);for(const k of['at','ad','pt'])o[k]=Math.max(num(a[k]),num(b[k]));const f=[num(a.fs),num(b.fs)].filter(Boolean);o.fs=f.length?Math.min(...f):0;
  for(const k of['dq','sq','bq'])o[k]=Array.isArray(s[k])?s[k].slice(0,2):[];o.dq=o.dq.filter(d=>o.ds[d]);o.cq=(Array.isArray(s.cq)?s.cq:[]).filter(c=>o.cp[c]).slice(0,3);o.m7=1;o.cs=Array.isArray(s.cs)?[...new Set(s.cs.map(Number))].filter(i=>i>=0&&i<24).slice(0,6):[0,6,18];o.wi={...(s.wi||{})};for(const[sl]of SLOT){const e=s.eg?.[sl];if(e&&itP(e)&&num(o.ie[e])>num(o.iu[e]))o.eg[sl]=e}o.sw='';o.fi=clamp(num(s.fi)|0,0,2);o.fq=[0,1,2].map(i=>{const q=Array.isArray(s.fq)&&s.fq[i],w=Array.isArray(q?.w)?q.w:i||!WEAP[s.sw]?[]:[s.sw],b={};for(const k in q?.b||{})if(WEAP[k]&&Array.isArray(q.b[k]))b[k]=[0,1,2].map(n=>WEAP[k].br[q.b[k][n]]?q.b[k][n]:'');return{w:[0,1,2].map(n=>WEAP[w[n]]?w[n]:''),b}});return o}
 
 /* 한 판이 끝날 때 공통으로 적는 것 */
-function runStat(g,win){cnt('run');earn('di',win?2:1);earn('rd',win?2:1);if(g.kills)cnt('kill',g.kills);if(g.bk)cnt('boss',g.bk);if(g.ek)cnt('elite',g.ek);if(g.ul)cnt('ult',g.ul);S.tot.lvM=Math.max(num(S.tot.lvM),g.lv);
+function runStat(g,win){cnt('run');g.psx=passRun(win);earn('di',win?2:1);earn('rd',win?2:1);if(g.kills)cnt('kill',g.kills);if(g.bk)cnt('boss',g.bk);if(g.ek)cnt('elite',g.ek);if(g.ul)cnt('ult',g.ul);S.tot.lvM=Math.max(num(S.tot.lvM),g.lv);
  const ws=Object.values(g.W),np=Object.keys(g.ps).length,H=(k,c)=>{if(c)S.tot['h_'+k]=1};H('tri',ws.filter(w=>w.evo).length>2);H('full',ws.length>4&&np>5);H('fast',g.fb);H('moon',new Date().getHours()<4);
  if(win&&!g.ch&&!g.endless){if(!g.hits)cnt('nohit');H('noh',!g.hits);H('edge',g.p.hp<=10);H('solo',ws.length===1);H('bare',!np);H('calm',!g.ul);H('back',g.rv)}for(const k in g.fk||{})S.fk[k]=num(S.fk[k])+g.fk[k];const e=evGain(g);S.ev.e=num(S.ev.e)+e;return e}
