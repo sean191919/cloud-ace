@@ -1,0 +1,7 @@
+// 자동으로 만들어짐(도구/앱만들기.js)
+const V='cloud-ace-b110ec2871',FONT='cloud-ace-font',F=["./","js/data.js","js/game.js","js/core.js","js/view.js","js/ui.js","js/meta.js","js/menu.js","js/sound.js","img/planes.webp","img/pilots.webp","img/heads.webp","img/enemies.webp","img/gear.webp","img/hangar.webp","img/bg5.webp","img/bosses.webp","img/weapons.webp","img/modules.webp","img/items.webp","img/fx.webp","img/bg0.webp","img/bg1.webp","img/bg2.webp","img/bg3.webp","img/bg4.webp","img/icon512.png","img/icon192.png","img/icon180.png","img/wings.webp","img/meta.webp","manifest.webmanifest"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(async u=>{const r=await fetch(u,{cache:'reload'});if(!r.ok)throw Error(u);await c.put(u,r)}))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('cloud-ace-')&&n!==V&&n!==FONT).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
+ if(u.origin===location.origin)e.respondWith(caches.open(V).then(c=>c.match(q.mode==='navigate'?'./':q,{ignoreSearch:true})).then(r=>r||fetch(q)));
+ else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(caches.open(FONT).then(async c=>{const m=await c.match(q);if(m)return m;const r=await fetch(q);if(r.ok||r.type==='opaque')c.put(q,r.clone());return r}))});
