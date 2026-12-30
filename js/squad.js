@@ -69,7 +69,7 @@ function dsRe(){if(dsN()>=DSR||gold()<dsC())return false;S.spent+=dsC();S.dy.c.s
 
 /* ---------- 단계별 최고 웨이브 ---------- */
 const bwOf=(h,s)=>stG(h,s,0)?WAVES:Math.min(WAVES-1,num(S.bw[h+'_'+s]));
-function waveEnd(g,win){const o=bwOf(g.hm,g.stage),n=win?WAVES:clamp(g.wave-1,0,WAVES-1),r={};if(n>o){S.bw[g.hm+'_'+g.stage]=n;for(const m of[5,10])if(o<m&&n>=m)addR(r,{m:40*(g.hm+1),q:4*(g.hm+1)})}return[n,n>o,r]}
+function waveEnd(g,win){const o=bwOf(g.hm,g.stage),n=win?WAVES:clamp(g.wave-1,0,WAVES-1),r={};if(n>o){S.bw[g.hm+'_'+g.stage]=n;for(const m of[3,7])if(o<m&&n>=m)addR(r,{m:40*(g.hm+1),q:4*(g.hm+1)})}return[n,n>o,r]}
 
 /* ---------- 승급 시험 ---------- */
 const RKN=['훈련생','하사','중사','상사','소위','중위','대위','소령','중령','대령','준장','소장','대장'],RKS=[2,5,8,12,16,20,26,32,40,50,65,80],RKR=['','fast','crit','swarm','fast crit','slow','swarm fast','glass','half crit','fast swarm','glass fast','half swarm'].map(s=>s?s.split(' '):[]),rk=()=>Math.min(RKS.length,num(S.ch.rank)),rkA=l=>[2,4,7,10,13,16,20,24,28,34,40,46][l-1];
