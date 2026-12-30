@@ -29,9 +29,10 @@ const rage=()=>isM()&&G.boss&&!G.boss.mid?clamp((G.t-G.bt-18)/30,0,1.5):0;
 const edmg=()=>isM()?stDm(G.stage)*HMd[G.hm||0]*(1+rage()):(9+G.stage*1.5+Math.min(G.stage,60)**2*.075+(G.endless?G.t/60:0))*HMd[G.hm||0];
 
 /* 판 안에서 적이 세지는 정도: 스테이지는 무기가 자라는 만큼 뒤로 갈수록 더 가파르게 */
+const eas=()=>.45+.55*clamp(G.t/50,0,1); // 시작 50초는 무른 적부터
 const rgT=()=>(1+gT(G)/110)*(isM()?1+RGK*(gT(G)/210)**2:1);
 /* ---------- 적 ---------- */
-function foe(k,x,y,o={}){const b=FOE[k]||{hp:16,r:14,xp:0,w:'phy'},e={k,x,y,r:b.r,xp:b.xp,weak:b.w,hp:b.hp*hard()*rgT(),vx:0,vy:60,a:0,t:0,lt:0,ft:rnd(1,2),slow:0,frz:0,fl:0,wk:0,s:rnd(0,TAU),...o};if(o.fod){e.hp=13*hard()*rgT();e.r=Math.min(14,b.r*.8);e.xp=1}if(o.elite){e.hp*=15;e.r*=1.9;e.xp=0}if(o.mul)e.hp*=o.mul;e.mx=e.hp;G.E.push(e);return e}
+function foe(k,x,y,o={}){const b=FOE[k]||{hp:16,r:14,xp:0,w:'phy'},e={k,x,y,r:b.r,xp:b.xp,weak:b.w,hp:b.hp*hard()*rgT()*(isM()&&!o.isB?.7*eas():1),vx:0,vy:60,a:0,t:0,lt:0,ft:rnd(1,2),slow:0,frz:0,fl:0,wk:0,s:rnd(0,TAU),...o};if(o.fod){e.hp=(isM()?FODH*eas():13)*hard()*rgT();e.r=Math.min(14,b.r*.8);e.xp=isM()?1/CNT:1}if(o.elite){e.hp*=15;e.r*=1.9;e.xp=0}if(o.mul)e.hp*=o.mul;e.mx=e.hp;G.E.push(e);return e}
 function wave(){if(CH[G.ch?.k]?.m==='ast')return;if(G.ch?.k==='meteor'||CH[G.ch?.k]?.m==='rain'){meteors();return}const t=gT(G)+(G.stage-1)*12,f=G.endless?BIO[(G.t/70|0)%6].f:BIO[bioI()].f,pool=f.filter((_,i)=>t>=[0,0,18,45,75][i]),k=pickOne(pool.slice(0,2).concat(pool)),x=rnd(50,W-50),n=1+Math.min(3,gT(G)/70|0);
  const line=(m,g,o)=>{for(let i=0;i<m;i++)foe(k,x,-24-i*g,o(i))};
  if(k==='bat')line(4+n,31,i=>({vy:78,bx:x,am:42}));
@@ -43,7 +44,7 @@ function wave(){if(CH[G.ch?.k]?.m==='ast')return;if(G.ch?.k==='meteor'||CH[G.ch?
  else if(k==='crow')for(let i=0;i<1+n;i++)later(i*.4,()=>foe('crow',-30,-20,{d:x<W/2?1:-1}));
  else if(k==='gull'){const d=x<W/2?1:-1,y=rnd(80,H*.27);for(let i=0;i<1+n;i++)foe('gull',(d>0?-30:W+30)-d*i*52,y+(i%2)*26,{d})}}
 /* 떼: 약한 적이 한꺼번에 몰려온다. 그림은 그 지역의 적, 움직임은 박쥐(흔들며 내려오기)나 말벌(쫓아오기) */
-function swarm(){const t=gT(G),B=G.endless?BIO[(G.t/70|0)%6].f:BIO[bioI()].f,k=pickOne(B.slice(0,t<40?2:t<90?3:5)),n=Math.min(16,7+(Math.min(G.stage,20)*.25|0)+(t/45|0)),x=rnd(90,W-90),s=R()<.5?-1:1,q=R(),f=(X,Y,o)=>foe(k,clamp(X,-24,W+24),Y,{fod:1,...o});
+function swarm(){const t=gT(G),B=G.endless?BIO[(G.t/70|0)%6].f:BIO[bioI()].f,k=pickOne(B.slice(0,t<40?2:t<90?3:5)),n=Math.round(Math.min(16,7+(Math.min(G.stage,20)*.25|0)+(t/45|0))*(isM()?CNT:1)),x=rnd(90,W-90),s=R()<.5?-1:1,q=R(),f=(X,Y,o)=>foe(k,clamp(X,-24,W+24),Y,{fod:1,...o});
  if(q>.9&&t>30){const m=Math.min(14,n);for(let i=0;i<m;i++){const a=PI+(i+.5)*PI/m;f(clamp(G.p.x+Math.cos(a)*250,-20,W+20),Math.max(-24,G.p.y+Math.sin(a)*330),{mv:'bee',vx:0,vy:0})}}
  else if(q>.8)for(let i=0;i<n;i++)f(x+rnd(-34,34),-24-rnd(0,70),{mv:'bee',vy:118});
  else if(q<.24)for(let i=0;i<n;i++){const d=i-(n-1)/2,X=clamp(x+d*25,16,W-16);f(X,-24-Math.abs(d)*15,{mv:'bat',vy:82,bx:X,am:12})}
@@ -168,7 +169,7 @@ function step(dt){const p=G.p,mh=maxhp();G.t+=dt;p.inv-=dt;if(G.red)G.red=Math.m
  for(const v of G.EV)v.t-=dt;const due=G.EV.filter(v=>v.t<=0);G.EV=G.EV.filter(v=>v.t>0);for(const v of due)v.f();
  if(!G.done){const eT=G.ch?0:G.endless?45*(G.elite+1):ELITE_T[G.elite],bT=G.bT||(G.endless?140*(G.bossN+1):BOSS_T);
   if(!G.boss&&eT&&G.t>eT&&isM()&&G.elite===1){midIn();G.elite++}else if(!G.boss&&eT&&G.t>eT){const f=BIO[bioI()].f.filter(k=>!['bat','bee','fish','gull','crow'].includes(k));foe(f[G.elite%f.length],W/2,-46,{elite:1,ty:H*.21});G.elite++;say('정예 등장',1.4,'#ff9d6b')}
-  if(!G.boss&&G.t>bT&&(G.endless||!G.bossN))bossIn();if(!G.ch&&(G.sm=(G.sm??2.5)-dt)<=0&&G.E.length<100){swarm();G.sm=G.rush>0?.6:(G.boss&&!G.boss.mid?5:G.boss?3.4:Math.max(1.5,2.6-gT(G)*.004))}if((!G.boss||G.boss.mid)&&(G.sp-=dt)<=0&&G.E.length<(G.ch?46:80)){wave();G.sp=(G.ch?.k==='meteor'||CH[G.ch?.k]?.m==='rain'?Math.max(.3,.62-G.ch.l*.012):Math.max(.8,1.7-gT(G)*.004-G.stage*.03))*G.sw}}
+  if(!G.boss&&G.t>bT&&(G.endless||!G.bossN))bossIn();if(!G.ch&&(G.sm=(G.sm??2.5)-dt)<=0&&G.E.length<100*(isM()?CNT:1)){swarm();G.sm=G.rush>0?.6:(G.boss&&!G.boss.mid?5:G.boss?3.4:Math.max(1.5,2.6-gT(G)*.004))}if((!G.boss||G.boss.mid)&&(G.sp-=dt)<=0&&G.E.length<(G.ch?46:isM()?80*CNT:80)){wave();G.sp=(G.ch?.k==='meteor'||CH[G.ch?.k]?.m==='rain'?Math.max(.3,.62-G.ch.l*.012):Math.max(.8,1.7-gT(G)*.004-G.stage*.03)/(isM()?CNT:1))*G.sw}}
  const pr=7*(1-.14*(G.ps.mini||0));
  for(const e of G.E){if(e.dead)continue;e.t+=dt;e.fl-=dt;e.wk-=dt;const f=e.frz>0?0:e.slow>0?(e.isB?.8:.55):1;e.frz-=dt;e.slow-=dt;const d=dt*f,k=e.mv||e.k;e.lt+=d;
   if(e.isB){if(e.y<e.ty)e.y+=95*d;else{e.x+=(W/2+Math.sin(e.lt*.6)*W*.22-e.x)*d*1.5;if((e.at-=d)<=0){const h=e.hp<e.mx*.5,o=ORD[e.bi];e.at=(ATK[o[e.ai++%o.length]](e,h)+(h?.5:1))/(1+rage()*.5);if(rage()>0&&!e.rg){e.rg=1;say('보스가 화났어요!',1.6,'#ff6a4a');sfx('warn')}}}}
