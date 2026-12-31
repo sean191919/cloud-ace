@@ -46,8 +46,8 @@ const AST=[[62,1500],[36,300],[21,80]];
 function astIn(s,x,y,o={}){const[r,h]=AST[s],a=rnd(.5,2.6),v=[62,96,128][s],e=foe('ast',x,y,{s0:s,r,sp:rnd(-.8,.8),vx:Math.cos(a)*v*(R()<.5?-1:1),vy:Math.sin(a)*v,ft:3,...o});e.hp=e.mx=h*hard();if(!s)for(let i=0;i<7;i++){const m=foe('arm',x,y,{par:e,an:i*TAU/7,r:21});m.hp=m.mx=130*hard()}return e}
 /* 던전에서 매 순간: 차례로 두 덩이(깊은 단계는 세 덩이) */
 function astTick(dt){if(G.bon>0){G.bon-=dt;G.p.inv=1;if((G.bct=num(G.bct)-dt)<=0){G.bct=.07;drop('coin',rnd(18,W-18),-14,8+G.stage*3)}if(G.bon<=0)G.done=1;return}
- const N=G.ch.l>=12?3:2,big=G.E.some(e=>e.k==='ast'&&!e.dead&&e.s0<2);G.asc=num(G.asc);if(G.asc<N&&G.t>1&&!big){astIn(0,rnd(110,W-110),-70);G.asc++;say(`거대 운석 ${G.asc}/${N}`,1.4,'#9fe8ff');G.warn=1.4;sfx('warn');return}
- if(G.asc>=N&&!G.E.some(e=>e.k==='ast'&&!e.dead)){G.EB=[];G.bon=6;G.lim=0;say('보상 시간!',2,'#ffd84a');sfx('legend')}}
+ const N=G.ch.l>=12?2:1,big=G.E.some(e=>e.k==='ast'&&!e.dead&&e.s0<2);G.asc=num(G.asc);if(G.asc<N&&G.t>1&&!big){astIn(0,rnd(110,W-110),-70);G.asc++;say(`거대 운석 ${G.asc}/${N}`,1.4,'#9fe8ff');G.warn=1.4;sfx('warn');return}
+ if(G.asc>=N&&!G.E.some(e=>e.k==='ast'&&!e.dead)){G.EB=[];G.bon=4;G.lim=0;say('보상 시간!',2,'#ffd84a');sfx('legend')}}
 function astMove(e,d,dt){if(e.k==='arm'){const q=e.par;if(q.dead){e.dead=1;fx('boom',e.x,e.y,30,{l:.3});return}e.an+=1.1*d;e.x=q.x+Math.cos(e.an)*(q.r+15);e.y=q.y+Math.sin(e.an)*(q.r+15);return}
  e.x+=e.vx*d;e.y+=e.vy*d;if(e.x<e.r&&e.vx<0||e.x>W-e.r&&e.vx>0)e.vx*=-1;const b=e.s0?H-50:H*.62;if(e.y<e.r+70&&e.vy<0&&e.in||e.y>b&&e.vy>0)e.vy*=-1;if(e.y>e.r+70)e.in=1;if(!e.s0&&e.in&&(e.ft-=d)<=0){e.ft=Math.max(1.6,2.8-G.ch.l*.04);ring(e,9+Math.min(7,G.ch.l/4|0),105,R())}}
 function astKill(e){if(e.k==='arm'){drop('coin',e.x,e.y,3+G.stage);return}sfx('boom');shake=e.s0?5:13;fx('ring',e.x,e.y,e.r*3.4,{l:.4});spark(e.x,e.y,e.s0?12:34,520);for(let i=0;i<(e.s0?2:7);i++)drop('coin',e.x+rnd(-e.r,e.r),e.y+rnd(-e.r,e.r),5+G.stage*1.5);if(e.s0<2)for(let i=0;i<3;i++)astIn(e.s0+1,clamp(e.x+(i-1)*e.r*.6,30,W-30),e.y,{in:1,vx:(i-1)*90+rnd(-30,30),vy:rnd(-110,-40)*(i%2?-1:1)});if(!e.s0)drop('heal',e.x,e.y)}

@@ -56,7 +56,7 @@ function midIn(){const i=(bioI()+3)%6,b=BOSS[i];G.boss=foe('boss',W/2,-100,{isB:
 function shoot(x,y,a,v,r=5.5,c=0){if(G.EB.length>420)return;v*=(1-.07*(G.ps.soft||0))*(1-G.b.soft)*G.ebv;G.EB.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a,r,c})}
 const aim=e=>Math.atan2(G.p.y-e.y,G.p.x-e.x);
 const fan=(e,n,sp,v,a=aim(e))=>{for(let i=0;i<n;i++)shoot(e.x,e.y,a+(i-(n-1)/2)*sp,v)},ring=(e,n,v,o=0)=>{for(let i=0;i<n;i++)shoot(e.x,e.y,o+i*TAU/n,v)};
-function bossIn(){const i=G.endless?G.bossN%6:bioI(),b=BOSS[i];G.bossN++;G.bt=G.t;G.boss=foe('boss',W/2,-120,{isB:1,bi:i,r:56,weak:b.w,xp:0,mul:G.ch?.k==='hunt'?2200:(isM()?BOSH:330+Math.min(G.stage,12)*22)*(G.ch?G.ch.k==='tower'?.3:.5:1),at:2.5,ai:0,ty:Math.max(208,H*.25)});G.EB=[];say(b.n+' 등장',2.4,'#ffd84a');G.warn=2.4;sfx('warn')}
+function bossIn(){const i=G.endless?G.bossN%6:bioI(),b=BOSS[i];G.bossN++;G.bt=G.t;G.boss=foe('boss',W/2,-120,{isB:1,bi:i,r:56,weak:b.w,xp:0,mul:G.ch?.k==='hunt'?2200:(isM()?BOSH:330+Math.min(G.stage,12)*22)*(G.ch?G.ch.k==='tower'?.22:.3:1),at:2.5,ai:0,ty:Math.max(208,H*.25)});G.EB=[];say(b.n+' 등장',2.4,'#ffd84a');G.warn=2.4;sfx('warn')}
 const ATK={
  spiral(b,h){const n=h?34:24,d=R()<.5?1:-1;for(let i=0;i<n;i++)later(i*.09,()=>{for(let j=0;j<(h?4:3);j++)shoot(b.x,b.y,d*i*.23+j*TAU/(h?4:3),125)});return n*.09+.8},
  fans(b,h){for(let i=0;i<4;i++)later(i*.55,()=>fan(b,h?9:7,.2,155));return 2.9},
@@ -134,7 +134,7 @@ const TRT={1:[15,()=>{if(!G.sh){G.sh=1;return}return 1}],4:[18,v=>{G.tw=2.5*v;fx
  11:[11,(v,d)=>{spread(5,.35,s=>P('phy',{sp:'rocket',a:-PI/2+s,v:330,d:d*1.2,hm:5,life:3,bm:50,z:28}));sfx('rocket')}]};
 function traitTick(dt){G.qk-=dt;G.tw-=dt;for(const i in TRT){const v=trP(+i);if(!v)continue;const c=(G.tc[i]??TRT[i][0]*.4)-dt;G.tc[i]=c;if(c>0)continue;if(i>4&&!near(G.p.x,G.p.y)){G.tc[i]=.4;continue}G.tc[i]=TRT[i][1](v,44*v)?1:TRT[i][0]}}
 /* 던전: 정예 셋을 차례로 부르고, 시간 안에 못 잡으면 실패 */
-function dunTick(dt){const c=CH[G.ch?.k];if(!c?.dun||G.done)return;if(c.m==='ast'){astTick(dt);return}if(c.m==='elite'&&G.t>1.2&&!G.E.some(e=>e.elite&&!e.dead)){if(G.elite<3){const f=BIO[bioI()].f.filter(k=>!['bat','bee','fish','gull','crow'].includes(k));foe(f[G.elite%f.length],W/2,-46,{elite:1,ty:H*.21});G.elite++;say(`정예 ${G.elite}/3`,1.2,'#ff9d6b')}else{G.done=1.8;G.EB=[];say('모두 격추!',1.6,'#ffd84a')}}}
+function dunTick(dt){const c=CH[G.ch?.k];if(!c?.dun||G.done)return;if(c.m==='ast'){astTick(dt);return}if(c.m==='elite'&&G.t>1.2&&!G.E.some(e=>e.elite&&!e.dead)){if(G.elite<2){const f=BIO[bioI()].f.filter(k=>!['bat','bee','fish','gull','crow'].includes(k));foe(f[G.elite%f.length],W/2,-46,{elite:1,ty:H*.21,mul:.6});G.elite++;say(`정예 ${G.elite}/2`,1.2,'#ff9d6b')}else{G.done=1.8;G.EB=[];say('모두 격추!',1.6,'#ffd84a')}}}
 function gas(x,y){G.ZO.push({gas:1,x,y,r:64*ar('cloud')*(has('cloud','big')?1.5:1),t:3.2*du('cloud'),t0:3.2*du('cloud'),d:8.5*dm('cloud'),bang:has('cloud','bang'),hunt:has('cloud','hunt')});fx('burst',x,y,60,{f:11,l:.35})}
 /* 내 총알이 적에게 맞았을 때 */
 function pop(b,e){const k=b.k;
@@ -204,7 +204,7 @@ function step(dt){const p=G.p,mh=maxhp();G.t+=dt;p.inv-=dt;if(G.red)G.red=Math.m
  cull(G.E);cull(G.PB);cull(G.EB);cull(G.IT);p.hp=Math.min(p.hp,maxhp());
  if((G.ck-=dt)<0){G.ck=4;keep()}if((G.pend||G.chest)&&!G.done)nextUp()}
 function take(i){if(i.k==='g1'||i.k==='g2'){G.xp+=i.v*pcG(G)*(1+.12*(G.ps.xp||0)+G.b.xp);sfx('gem');while(G.xp>=need(G.lv)){G.xp-=need(G.lv);G.lv++;G.pend++;sLv();if(pl(5)&&G.lv%Math.round(10/Math.max(1,trP(5)))===0)G.chest++;G.p.hp=Math.min(maxhp(),G.p.hp+maxhp()*G.b.lvh)}}
- else if(i.k==='coin'){G.gold+=i.v*pcG(G)*(1+G.b.gold);sfx('coin')}else if(i.k==='heal'){G.p.hp=Math.min(maxhp(),G.p.hp+maxhp()*.25);sfx('heal')}else if(i.k==='magi'){for(const o of G.IT)if(o.k!=='chest')o.m=1;sfx('lv')}else if(i.k==='chest'){G.chest++;(G.cq||(G.cq=[])).push(i.v||1);sfx('chest')}}
+ else if(i.k==='coin'){G.gold+=i.v*pcG(G)*(1+G.b.gold);sfx('coin')}else if(i.k==='heal'){G.p.hp=Math.min(maxhp(),G.p.hp+maxhp()*.25);sfx('heal')}else if(i.k==='magi'){for(const o of G.IT)if(o.k!=='chest')o.m=1;sfx('lv')}else if(i.k==='chest'){G.chest++;(G.cq||(G.cq=[])).push(i.v||1);sfx(i.v>1?'pick2':'pick1')}}
 function fxTick(dt){for(const q of G.PT){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*4;q.vy*=1-dt*4;if(q.t>q.l)q.dead=1}cull(G.PT);G.mz-=dt;for(const f of G.FX)f.t+=dt;G.FX=G.FX.filter(f=>f.t<f.l);if(G.FX.length>90)G.FX.splice(0,G.FX.length-90);for(const n of G.NU)n.t+=dt;G.NU=G.NU.filter(n=>n.t<.6)}
 
 function ult(){if(mode!=='play'||G.ult<100||G.done)return;G.ult=0;G.ul++;cardUlt();sUlt();G.EB=[];shake=9;sfx('ult');const i=S.plane,k=WEAP[PLANES[i].w].el;say(PLANES[i].u+'!',1.2,'#ffd84a');G.p.inv=Math.max(G.p.inv,1.5);fx('ring',G.p.x,G.p.y,H,{l:.5});

@@ -64,15 +64,15 @@ const festPt=()=>Object.keys(S.fg).filter(k=>k[0]==='t').length*10;
 const PATCAP=720,patMin=()=>Math.min(PATCAP,Math.max(0,Date.now()-num(S.pt))/60e3),patR=m=>({g:Math.floor(m*(1+S.stage*.35)*(1+num(S.rs.np)*.1)),m:Math.floor(m*.12),w:Math.floor(m/40),q:Math.floor(m/30)*(1+num(S.rs.np)*.1),wo:Math.floor(m/20),pa:Math.floor(m/60),b:Math.floor(m/240)}),QUICK=3,SWEEP=5;
 
 /* ---------- 도전 ---------- */
-const CH={tower:{n:'하늘탑',s:2,d:'짧은 판으로 한 층씩 올라가요. 45초 뒤에 층 보스가 나와요.',day:0},
- meteor:{n:'유성 돌파',s:3,d:'60초 동안 쏟아지는 유성을 피하고 부숴요. 부품을 얻어요.',day:3},
+const CH={tower:{n:'하늘탑',s:2,d:'짧은 판으로 한 층씩 올라가요. 20초 뒤에 층 보스가 나와요.',day:0},
+ meteor:{n:'유성 돌파',s:3,d:'30초 동안 쏟아지는 유성을 피하고 부숴요. 부품을 얻어요.',day:3},
  space:{n:'성간 모험',s:4,d:'짧은 판을 돌고 무기 조각과 칩을 많이 얻어요.',day:3},
  star:{n:'별 도전',s:4,d:'판마다 특별한 규칙이 있어요. 별을 3개까지 모아요.',day:0},
- hunt:{n:'보스 토벌',s:5,d:'60초 동안 거대 보스를 때려요. 부순 만큼 별핵을 받아요.',day:2},
- dgold:{n:'황금 동굴',s:1,m:'swarm',lim:45,ic:13,d:'45초 동안 버티면 금화를 많이 받아요. 적이 금화를 떨어뜨려요.',day:2,dun:1},dbp:{n:'설계도 창고',s:1,m:'elite',lim:80,ic:15,d:'80초 안에 정예 셋을 격추하면 장비 강화용 설계도를 받아요.',day:2,dun:1},
- dgem:{n:'다이아 광산',s:2,m:'rain',lim:45,ic:14,d:'쏟아지는 다이아 원석을 부수며 45초를 버텨요.',day:2,dun:1},dwood:{n:'버려진 정거장',s:2,m:'swarm',lim:50,ic:16,d:'50초를 버티면 기지를 키울 합금판과 연료 전지를 받아요.',day:2,dun:1},
- dpil:{n:'조종사 수련장',s:4,m:'elite',lim:80,ic:17,d:'정예 셋을 격추하면 조종사 조각과 초대장을 받아요.',day:2,dun:1},dcore:{n:'별핵 심연',s:5,m:'boss',lim:75,ic:21,d:'75초 안에 심연의 보스를 격추하면 각성용 별핵을 받아요.',day:2,dun:1},
- dast:{n:'운석 폭격',s:3,m:'ast',lim:75,ic:21,d:'갑옷을 두른 운석을 75초 안에 모두 부수면 보상 시간이 열려요.',day:2,dun:1}};
+ hunt:{n:'보스 토벌',s:5,d:'30초 동안 거대 보스를 때려요. 부순 만큼 별핵을 받아요.',day:2},
+ dgold:{n:'황금 동굴',s:1,m:'swarm',lim:25,ic:13,d:'25초 동안 버티면 금화를 많이 받아요. 적이 금화를 떨어뜨려요.',day:2,dun:1},dbp:{n:'설계도 창고',s:1,m:'elite',lim:40,ic:15,d:'40초 안에 정예 둘을 격추하면 장비 강화용 설계도를 받아요.',day:2,dun:1},
+ dgem:{n:'다이아 광산',s:2,m:'rain',lim:25,ic:14,d:'쏟아지는 다이아 원석을 부수며 25초를 버텨요.',day:2,dun:1},dwood:{n:'버려진 정거장',s:2,m:'swarm',lim:25,ic:16,d:'25초를 버티면 기지를 키울 합금판과 연료 전지를 받아요.',day:2,dun:1},
+ dpil:{n:'조종사 수련장',s:4,m:'elite',lim:40,ic:17,d:'40초 안에 정예 둘을 격추하면 조종사 조각과 초대장을 받아요.',day:2,dun:1},dcore:{n:'별핵 심연',s:5,m:'boss',lim:40,ic:21,d:'40초 안에 심연의 보스를 격추하면 각성용 별핵을 받아요.',day:2,dun:1},
+ dast:{n:'운석 폭격',s:3,m:'ast',lim:45,ic:21,d:'갑옷을 두른 운석을 45초 안에 모두 부수면 보상 시간이 열려요.',day:2,dun:1}};
 const DUN=Object.keys(CH).filter(k=>CH[k].dun),DMX=45,dun2=k=>DUN[DAY()%DUN.length]===k,dunX=k=>num(S.dy.c['x_'+k]),DXC=80;
 const RULE={fast:'적 총알이 1.3배 빨라요',few:'무기를 2개까지만 실어요',half:'체력이 절반이에요',swarm:'적이 1.6배 자주 와요',crit:'치명타 확률이 25% 높아요',glass:'주는 피해 1.5배, 받는 피해 1.6배',slow:'공격 속도가 25% 느려요'},SR=['fast crit','few glass','swarm crit','half glass','fast slow','few swarm','half crit','glass swarm','fast few','slow half','swarm fast','few half','glass fast','slow swarm','half few'].map(s=>s.split(' '));
 const chLv=k=>CH[k].dun?Math.min(DMX,num(S.ch[k])+1):k==='tower'?num(S.ch.tower)+1:k==='meteor'||k==='space'?num(S.ch[k])+1:k==='rank'?num(S.ch.rank)+1:k==='star'?Math.min(SR.length,Object.keys(S.sc).filter(i=>S.sc[i]>0).length+1):Math.max(1,S.stage);
@@ -83,9 +83,11 @@ const chLeft=k=>CH[k].day?Math.max(0,CH[k].day+dunX(k)-num(S.dy.c['c_'+k])):99;
 function chStart(k,l){fresh();if(chLeft(k)<=0)return;start(chStage(k,l),false,null,{k,l,ru:k==='star'?SR[l-1]:k==='rank'?RKR[l-1]:[]})}
 /* 판이 시작된 직후 도전 규칙을 건다 */
 function chInit(){const c=G.ch;if(!c)return;const r=c.ru;G.el=0;
- if(c.k==='tower'){G.bT=45;G.pend+=6}if(c.k==='space'){G.bT=60;G.pend+=5}if(c.k==='star'){G.bT=80;G.pend+=5}if(c.k==='hunt'){G.bT=1.2;G.lim=61;G.pend+=12}if(c.k==='meteor'){G.bT=1e9;G.lim=60;G.pend+=5}if(c.k==='rank'){G.bT=12;G.lim=CH.rank.lim;G.pend+=8}
+ if(c.k==='tower'){G.bT=20;G.pend+=6}if(c.k==='space'){G.bT=28;G.pend+=5}if(c.k==='star'){G.bT=36;G.pend+=5}if(c.k==='hunt'){G.bT=1.2;G.lim=31;G.pend+=12}if(c.k==='meteor'){G.bT=1e9;G.lim=30;G.pend+=5}if(c.k==='rank'){G.bT=12;G.lim=CH.rank.lim;G.pend+=8}
  if(CH[c.k].dun){const m=CH[c.k].m;G.lim=CH[c.k].lim;G.bT=m==='boss'?1.5:1e9;G.pend+=7;G.sw=m==='swarm'?.45:m==='elite'?1.6:1}
  G.ebv=r.includes('fast')?1.3:1;G.wmax=r.includes('few')?2:0;if(r.includes('swarm'))G.sw=.62;G.rt=r.includes('slow')?.75:1;if(r.includes('crit'))G.b.crit+=.25;if(r.includes('glass')){G.b.atk=(1+G.b.atk)*1.5-1;G.b.dr=-.6}if(r.includes('half'))G.hx=.5;
+ // 시작할 때 고르는 카드는 3장까지, 나머지는 저절로 강화된다
+ const au=Math.max(0,G.pend-3);G.pend-=au;for(let i=0;i<au;i++){const q=rlPick();if(q.t!=='e')grant(q)}
  G.p.hp=maxhp();say(CH[c.k].n+(c.k==='hunt'?'':' '+c.l+(c.k==='tower'?'층':'단계')),2)}
 function meteors(){const n=1+(R()<.35+G.ch.l*.03?1:0);for(let i=0;i<n;i++)foe('mete',rnd(20,W-20),-30-i*40,{vy:rnd(130,190)+G.ch.l*5,vx:rnd(-30,30),r:rnd(14,25)})}
 /* 끝: 도전 결과. 돌려주는 값은 [제목, 표, 보상] */
@@ -99,7 +101,7 @@ function chEnd(win){const g=G,c=g.ch,k=c.k,r={};let t=win?'도전 성공!':'도�
  if(k==='star'){const s=win?1+(g.p.hp>=maxhp()*.5?1:0)+(g.hits<=4?1:0):0,o=num(S.sc[c.l]);if(s>o){S.sc[c.l]=s;addR(r,chR(k,c.l,s-o))}rows.push(['별','★'.repeat(s)+'☆'.repeat(3-s)]);if(s)rows.push(['별 조건','체력 절반 이상, 4번 이하로 맞기'])}
  if(k==='hunt'){const n=Math.max(1,Math.min(20,Math.floor(num(g.dmg)/huntU())));t='토벌 끝!';S.ch.hunt=Math.max(num(S.ch.hunt),Math.floor(num(g.dmg)));addR(r,chR(k,0,n));rows.push(['준 피해',fmt(num(g.dmg))],['부순 껍질',n+'/20'])}
  return[t,rows,give(r)]}
-const huntU=()=>16*hard()*110;
+const huntU=()=>16*hard()*55;
 
 /* ---------- 행사: 14일마다 바뀐다 ---------- */
 const EVN=['눈꽃 소풍','별빛 낚시','바람개비 축제','달맞이 비행'],evN=()=>EVN[(EVID()+2)%4],evHave=()=>Math.max(0,num(S.ev.e)-num(S.ev.s)),EVS=[[{co:10},120,3],[{b:3},90,5],[{d:12},80,5],[{sk:15},80,4],[{m:400},100,3],[{pa:15},50,5],[{w:12},50,5],[{g:1500},30,8],[{cp:3},60,5],[{ks:1},110,5],[{kg:3},60,8],[{kw:3},70,6],[{kp:3},80,6],[{kd:3},70,6],[{q:30},50,10],[{wo:40,so:30},50,8],[{tk:2},40,8],[{kc:3},70,6]];

@@ -7,7 +7,7 @@ const wic=(i,c='')=>mic('wings',i,'items',11,c);
 const cpi=i=>[0,11,7,9,5,8,1,10][i];
 /* 같은 보상은 한 칸으로 합친다 */
 function pack2(a){const m=new Map;for(const x of a){const k=x.c||x.it||(x.dr!==undefined?'d'+x.dr:x.cp!==undefined?'c'+x.cp:x.pf!==undefined?'p'+x.pf:x.cd!==undefined?'k'+x.cd:'w'+x.w);if(m.has(k)){const o=m.get(k);o.n+=x.n;o.fresh=o.fresh||x.fresh;if(num(x.g)>num(o.g))o.g=x.g}else m.set(k,{...x})}return[...m.values()]}
-function got(tiles,back,title='보상을 받았어요'){save();sfx('win');opBack=back;$('opT').textContent=title;$('opA').hidden=true;$('opB').replaceChildren(...pack2(tiles).map(tile));mode='shop';show(back==='home'?'home':'shop','open')}
+function got(tiles,back,title='보상을 받았어요'){save();gotS(tiles,back);opBack=back;$('opT').textContent=title;$('opA').hidden=true;$('opB').replaceChildren(...pack2(tiles).map(tile));mode='shop';show(back==='home'?'home':'shop','open')}
 
 /* ---------- 받을 것이 있는지 ---------- */
 const misDone=(per,l)=>num(per.c[l[0]])>=l[2],actP=(per,L)=>sum(L.map(l=>per.g['m_'+l[0]]?l[0]==='log'?10:15:0)),actPt=()=>actP(S.dy,MDs()),actPtW=()=>actP(S.wk,MWs());

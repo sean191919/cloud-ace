@@ -27,7 +27,7 @@ function runPut(r,now){RUN=JSON.parse(JSON.stringify({...(r||{none:1}),at:Date.n
 let S=merge(lget(KEY)||blank(),null),ref=null,rref=null,cloud=false,busy=false,linkS='wait',savedAt=0,saveErr=0,rty=0;
 setFx();
 const gold=()=>Math.max(0,S.earned-S.spent),gem=()=>Math.max(0,S.gemE-S.gemS);
-const CAP=3000,freeGem=()=>Math.min(CAP,Math.floor(Math.max(0,Date.now()-S.claim)/60e3*15*(1+num(S.rs.r9)*.2)));
+const CAP=30000,freeGem=()=>Math.min(S.claim?CAP:3000,Math.floor(Math.max(0,Date.now()-S.claim)/60e3*15*(1+num(S.rs.r9)*.2)));
 function labs(){let n=0;for(const k in S.rq)if(S.rq[k].at<=Date.now()){S.rs[k]=Math.max(num(S.rs[k]),S.rq[k].to);delete S.rq[k];n++}if(n)save();return n}
 /* 모든 성장 효과를 한곳에서 더한다 */
 function bonus(){const b={atk:num(S.up.atk)*.07+num(S.rs.r0)*.04,hp:num(S.up.hp)*8+num(S.rs.r1)*10,ult:num(S.up.ult)*.08,gold:num(S.up.gold)*.06+num(S.rs.r3)*.08,rate:num(S.rs.r8)*.02,weak:num(S.rs.r6)*.08,boss:num(S.rs.re)*.07,dr:num(S.rs.ra)*.03,ud:num(S.rs.rd)*.25,crit:0,xp:0,mag:0,reg:0,soft:0,inv:0,calm:0,thorn:0,lvh:0,phy:0,cold:0,hot:0};

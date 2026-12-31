@@ -90,7 +90,7 @@ function audio(){if(!S.snd&&!S.mus)return;try{if(!AC){AC=new(window.AudioContext
  if(AC.state!=='running')AC.resume().catch(()=>{})}catch{AC=null}}
 /* 경험치를 이어서 먹으면 음이 한 칸씩 올라간다 */
 let gemN=0,gemT=0;const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
-function sfx(k){if(!AC||!S.snd||AC.state!=='running'||!BUF[k])return;const n=AC.currentTime,d=SND[k];if(n-(last[k]??-9)<d[0])return;last[k]=n;let r=1+(Math.random()*2-1)*d[4];if(k==='gem'){gemN=n-gemT<.6?Math.min(PENTA.length-1,gemN+1):0;gemT=n;r=2**((PENTA[gemN]-7)/12)}
+function sfx(k,p=1){if(!AC||!S.snd||AC.state!=='running'||!BUF[k])return;const n=AC.currentTime,d=SND[k];if(n-(last[k]??-9)<d[0])return;last[k]=n;let r=1+(Math.random()*2-1)*d[4];if(k==='gem'){gemN=n-gemT<.6?Math.min(PENTA.length-1,gemN+1):0;gemT=n;r=2**((PENTA[gemN]-7)/12)}r*=p;
  try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[k];s.playbackRate.value=r;g.gain.value=d[1];s.connect(g).connect(outS);s.start()}catch{}}
 function playM(k){if(srcM){const s=srcM,g=gM,n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,.15);s.stop(n+.9);srcM=null}nowM=k;if(!k)return;srcM=AC.createBufferSource();srcM.buffer=LOOP[k];srcM.loop=true;gM=AC.createGain();gM.gain.setValueAtTime(0,AC.currentTime);gM.gain.linearRampToValueAtTime(1,AC.currentTime+.35);srcM.connect(gM).connect(lpM);srcM.start()}
 /* 매 프레임: 지금 화면에 맞는 곡인지 보고 바뀔 때만 손댄다. 손을 떼거나 카드를 고르는 동안은 먹먹하게 */
