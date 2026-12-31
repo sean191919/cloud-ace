@@ -1,6 +1,6 @@
 /* 화면 그리기. 그림은 img 폴더의 시트에서 칸 번호로 꺼내 쓴다 */
 const cv=$('cv'),ctx=cv.getContext('2d'),INK='#0b1430';
-const SH={planes:[3,256],pilots:[3,420],heads:[3,128],bosses:[3,420],enemies:[4,176],weapons:[4,160],modules:[4,136],gear:[6,136],town:[4,200],chest:[5,240],icon2:[5,120],cards:[6,132],cpack:[2,240],fair:[4,120],frame:[4,200],items:[4,128],nav:[4,112],fx:[4,256],wings:[4,128],meta:[4,128]},ROWS={town:3,chest:2,icon2:5,cards:4,cpack:1,fair:2,frame:2,planes:2,pilots:4,heads:4,bosses:2,enemies:3,weapons:6,modules:3,gear:6,items:4,nav:3,fx:4,wings:2,meta:4};
+const SH={planes:[3,256],pilots:[3,420],heads:[3,128],bosses:[3,420],enemies:[4,176],weapons:[4,160],modules:[4,136],gear:[6,136],town:[4,200],chest:[5,240],icon2:[5,120],cards:[6,132],cpack:[2,240],fair:[4,120],frame:[4,200],items:[4,128],nav:[4,112],fx:[4,256],wings:[4,128],meta:[4,128],branch:[5,132],evo:[6,160],evmark:[3,132],relic:[4,132],town2:[4,200],town3:[4,200],town4:[4,200]},ROWS={branch:24,evo:4,evmark:3,relic:4,town2:3,town3:3,town4:3,town:3,chest:2,icon2:5,cards:4,cpack:1,fair:2,frame:2,planes:2,pilots:4,heads:4,bosses:2,enemies:3,weapons:6,modules:3,gear:6,items:4,nav:3,fx:4,wings:2,meta:4};
 const IMG={};let homeT=0,qual=2;
 const loadImg=n=>new Promise(r=>{const i=new Image;i.onload=async()=>{try{const b=await createImageBitmap(i);b.naturalWidth=b.width;IMG[n]=b;ctx.globalAlpha=.004;ctx.drawImage(b,0,0,2,2);ctx.globalAlpha=1}catch{}r(1)};i.onerror=()=>r(0);i.src='img/'+n+'.webp';IMG[n]=i});
 const ok=n=>IMG[n]&&IMG[n].naturalWidth;
@@ -61,7 +61,7 @@ function zoneDraw(){for(const z of G.ZO){const a=Math.min(1,z.t*2.5);
  else if(z.pool){spr('fx',11,z.x,z.y,z.r*2.2,z.x,.75*a)}
  else if(z.met){const q=clamp(1-z.t/.45,0,1);ctx.strokeStyle='#ff5a2a';ctx.lineWidth=2.5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(z.x,z.y,z.r*(1.25-.35*q),0,TAU);ctx.stroke();ctx.globalAlpha=1;const o=(1-q)*230;dp('g_red',z.x+o*.35,z.y-o,z.r/18,0,.9,1);spr('items',12,z.x+o*.35,z.y-o,z.r*1.5,G.t*7)}
  else{const f=2+((G.t*9+z.x)|0)%2;spr('fx',f,z.x,z.y,z.r*2.3*(.95+.06*Math.sin(G.t*17+z.y)),z.x,.72*a,1)}}}
-function foeDraw(e){if(e.k==='ast'||e.k==='arm'){astDraw(e);return}const j=e.fl>0?1+e.fl*(e.isB?.4:1.5):1,x=e.x,y=e.y;let z,n='enemies',i=FOE[e.k]?.i,a=0;
+function foeDraw(e){if(e.k==='gob'){gobDraw(e);return}if(e.k==='ast'||e.k==='arm'){astDraw(e);return}const j=e.fl>0?1+e.fl*(e.isB?.4:1.5):1,x=e.x,y=e.y;let z,n='enemies',i=FOE[e.k]?.i,a=0;
  if(e.k==='mete'&&G.ch?.k==='dgem'){dp('g_cyan',x,y,e.r/14,0,.9,1);spr('items',2,x,y,e.r*2.6,e.t*1.4+e.s);return}if(e.k==='mete'){dp('g_red',x-e.vx*.08,y-e.r*.8,e.r/16,0,.9,1);spr('items',12,x,y,e.r*3,e.t*2+e.s);return}
  if(e.isB){n='bosses';i=e.bi;z=e.r*3.8;dp('g_red',x,y,z/60,0,.4,1);a=Math.sin(e.t*1.7)*.03}
  else if(e.k==='rock'){spr('items',8,x,y,30,e.a+PI/2);dp('g_red',x-Math.cos(e.a)*13,y-Math.sin(e.a)*13,.4,0,1,1);return}
@@ -117,9 +117,9 @@ function hudDraw(){ctx.setTransform(K,0,0,K,0,0);
  // 무기 칸과 패시브 칸: 빈 칸도 보여 준다
  const box=(x,y,z,c,f)=>{ctx.fillStyle=f?'#0a1024c0':'#0a102466';ctx.strokeStyle=c;ctx.lineWidth=f?1.8:1.2;ctx.beginPath();ctx.roundRect(x-z/2,y-z/2,z,z,z*.2);ctx.fill();ctx.stroke()};
  const wk=Object.keys(G.W),pk=Object.keys(G.ps),wn=Math.max(wk.length,G.wmax||5+num(S.rs.rb)),pn=Math.max(6,pk.length);
- for(let i=0;i<wn;i++){const x=20+i*28,k=wk[i],w=G.W[k];box(x,62,24,w?w.evo?'#ffd21e':EL[WEAP[k].el][1]:'#5a6ea8',w);if(w){spr('weapons',WEAP[k].i,x,62,21);if(w.fu){ctx.strokeStyle='#ff6a4a';ctx.lineWidth=2.4;ctx.beginPath();ctx.roundRect(x-13.5,48.5,27,27,6);ctx.stroke()}txt(w.fu?'합':w.evo?'★':w.n,x+8,77,11,w.evo?'#ffd21e':'#fff')}}
+ for(let i=0;i<wn;i++){const x=20+i*28,k=wk[i],w=G.W[k];box(x,62,24,w?w.evo?'#ffd21e':EL[WEAP[k].el][1]:'#5a6ea8',w);if(w){spr(w.evo&&ok('evo')?'evo':'weapons',WEAP[k].i,x,62,w.evo?23:21);if(w.fu){ctx.strokeStyle='#ff6a4a';ctx.lineWidth=2.4;ctx.beginPath();ctx.roundRect(x-13.5,48.5,27,27,6);ctx.stroke()}txt(w.fu?'합':w.evo?'★':w.n,x+8,77,11,w.evo?'#ffd21e':'#fff')}}
  for(let i=0;i<pn;i++){const x=18+i*24,k=pk[i];box(x,91,20,k?'#4aa8ff':'#5a6ea8',k);if(k){spr('modules',PAS[k].i,x,91,18);txt(G.ps[k],x+7,103,10,G.ps[k]>=5?'#ffd21e':'#fff')}}
  if(G.boss){const b=G.boss;bar(34,126,W-68,13,b.hp/b.mx,'#ff2f24','#ffb199');txt(`${BOSS[b.bi].n} · 약점 ${EL[b.weak][0]}`,W/2,122,15)}
  if(G.warn>0){const y=H*.4;ctx.globalAlpha=.55+.35*Math.sin(G.warn*14);ctx.fillStyle='#d8201a';ctx.fillRect(0,y-42,W,62);ctx.fillStyle='#ffc933';for(let i=-1;i<12;i++)for(const q of[y-42,y+13]){ctx.beginPath();const X=i*40+(G.t*50%40);ctx.moveTo(X,q);ctx.lineTo(X+18,q);ctx.lineTo(X+11,q+7);ctx.lineTo(X-7,q+7);ctx.fill()}ctx.globalAlpha=1}
- cardHud();
+ cardHud();fnHud();
  if(G.msg)txt(G.msg[0],W/2,H*.4,33,G.msg[2])}

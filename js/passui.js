@@ -19,7 +19,7 @@ const hero=(c,ti,sub,art)=>D('phero '+c,`<div class="rays"></div><div class="pht
 
 /* ---------- 시즌 패스 ---------- */
 PAGE.pass={t:'',d:'',f:re=>{const L=passList(),x=passX(),lv=passLv(),mx=lv>=PMAX,B0=300;
- const buy=()=>{if(passLv()>=PMAX||gem()<B0)return;S.gemS+=B0;S.ps.x=num(S.ps.x)+PLV;save();sfx('lv');re()};
+ const buy=()=>{if(passLv()>=PMAX||gem()<B0)return;S.gemS+=B0;S.ps.x=num(S.ps.x)+PLV;save();juice('lv');re()};
  const rows=Array.from({length:PMAX},(_,i)=>{const l=i+1,o=lv>=l;return pRow(l,o,[0,1,2].map(a=>pCell(passR(l,a),S.ps.g[passN(a)+l],o,l+'|'+a)),l===Math.max(1,lv)?' now':'')+(l===lv||(!lv&&l===1)?mx?'':`<div class="pbuy"><button data-buy ${gem()<B0?'disabled':''} aria-label="보석 300개로 한 단계 올리기">${cic('m','c')}${B0}</button></div>`:'')}).join('');
  const bx=pBox(rows,([l,a])=>got(takeP([[+l,+a]]),'pass',l+'단계 보상'));bx.querySelector('[data-buy]')?.addEventListener('click',()=>{audio();buy()});
  return[hero('sea','시즌 패스',`남은 시간: ${30-(DAY()-27)%30}일`,ic('planes',S.plane)),

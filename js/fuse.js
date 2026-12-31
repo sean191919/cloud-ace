@@ -33,7 +33,7 @@ const foSac=()=>Object.keys(S.ie).filter(k=>{const p=itP(k);return p&&p.g===3&&p
 const foOk=sl=>{const l=num(S.fo[sl]),c=FOC[l],e=eqG(sl);return!!c&&!!e&&e.g>=FOG&&foSN()>=c[0]&&have('q'+slI(sl))>=c[1]&&have('co')>=c[2]};
 function foUp(sl){if(!foOk(sl))return false;const c=FOC[num(S.fo[sl])];let n=c[0];for(const[k,h]of foSac()){const u=Math.min(n,h);S.iu[k]=num(S.iu[k])+u;n-=u;if(!n)break}pay('q'+slI(sl),c[1]);pay('co',c[2]);S.fo[sl]=num(S.fo[sl])+1;cnt('up');cnt('forge');save();return true}
 function foSec(sl){const e=eqG(sl),l=num(S.fo[sl]),c=FOC[l],op=e.g>=FOG,d=D('sec sga'+(op?' lit':''),`<h4>신의 주조: ${FO[sl][0]} ${Math.min(3,l)}/3</h4><ul class="abl big">${FO[sl][1].map((t,i)=>li(op&&l>i,`${i+1}단계: ${t}`)).join('')}</ul>${!op?'<small class="lack">전설 등급부터 주조할 수 있어요</small>':c?`<span class="cost"><i class="${foSN()<c[0]?'lack':''}">${gIc(sl,0)}영웅 장비 ${c[0]}<small>/${fmt(foSN())}</small></i></span>`+cost([['q'+slI(sl),have('q'+slI(sl)),c[1]],['co',have('co'),c[2]]]):'<small>끝까지 주조했어요</small>'}`);
- if(op&&c)d.append(B('go small',`${l+1}단계 주조하기`,foOk(sl),()=>{if(foUp(sl)){sfx('legend');redo()}}),D('odds','영웅 장비는 끼우지 않은 것만 쓰고, S급은 쓰지 않아요.'));return d}
+ if(op&&c)d.append(B('go small',`${l+1}단계 주조하기`,foOk(sl),()=>{if(foUp(sl)){juice('legend','신의 주조!');redo()}}),D('odds','영웅 장비는 끼우지 않은 것만 쓰고, S급은 쓰지 않아요.'));return d}
 /* 전투 */
 function foInit(){G.fo={c:0,t:12};for(const[sl]of SLOT)G.fo[sl]=foL(sl);if(G.fo.charm&&!Object.keys(G.ps).length){const k=pickOne(Object.keys(PAS).filter(isOpen));G.ps[k]=1;if(dxAdd('p_'+k))dS=true}}
 const foPow=()=>{const f=G.fo;return f?(f.cannon>2&&G.p.hp>=maxhp()*.9?1.2:1)*(f.rv?1.3:1)*(f.b>0?1.25:1):1},foRate=()=>G.fo?.engine?1+.25*(1-clamp(G.p.hp/maxhp(),0,1)):1;

@@ -68,7 +68,7 @@ function starEnd(g){const C=stC(g.stage,g.hm),rows=[],r={};C.forEach(([t,f],j)=>
 const TWN={hall:{n:'지휘 본부',i:0,p:[38,7],s:0,m:1.4,d:l=>`다른 시설을 ${l}단계까지 지을 수 있어요`},lab:{n:'연구동',i:1,p:[13,8],s:0,m:1,d:l=>`기술 연구 시간 -${l*2}%, 무기 연구 금화 -${l*2}%${l>=8?', 연구 자리 4개':l>=3?', 연구 자리 3개':''}`},gold:{n:'금 채굴기',i:2,p:[85,20],s:0,m:.8,r:'g',v:l=>120*l*(1+S.stage*.1)},wood:{n:'합금 작업대',i:4,p:[59,21],s:0,m:.7,r:'wo',v:l=>4*l},
  stone:{n:'연료 크레인',i:5,p:[14,35],s:0,m:.7,r:'so',v:l=>3*l},train:{n:'사격 훈련장',i:7,p:[59,52],s:1,m:1,d:l=>`모든 피해 +${l*2}%`,b:['atk',.02]},food:{n:'식당',i:8,p:[39,36],s:1,m:.9,d:l=>`최대 체력 +${l*8}`,b:['hp',8]},forge:{n:'정비 공장',i:6,p:[85,51],s:2,m:1,d:l=>`장비 강화 금화 -${l*2}%`},
  gem:{n:'레이저 채굴기',i:3,p:[14,67],s:3,m:1.2,r:'m',v:l=>8*l},market:{n:'교역 부두',i:10,p:[41,68],s:4,m:1,r:'q',v:l=>2*l},air:{n:'비행 갑판',i:9,p:[58,83],s:5,m:1.1,d:l=>`드론 피해 +${l*5}%`,b:['wing',.05]},star:{n:'관측탑',i:11,p:[85,82],s:6,m:1.5,r:'co',v:l=>.25*l}};
-const TMX=20,TCAP=12,twV=(k,l=tL(k))=>TWN[k].v(l)*(1+.1*num(S.rs.nt)),twD=(k,l)=>TWN[k].d?TWN[k].d(l):`${RN[TWN[k].r]} 1시간에 ${Math.round(twV(k,l)*100)/100}개`;
+const TMX=20,TCAP=12,twV=(k,l=tL(k))=>TWN[k].v(l)*(1+.1*num(S.rs.nt))*(1+.1*(l/5|0)),twD=(k,l)=>TWN[k].d?TWN[k].d(l):`${RN[TWN[k].r]} 1시간에 ${Math.round(twV(k,l)*100)/100}개`;
 const twC=k=>{const l=tL(k),m=TWN[k].m;return{wo:Math.round(10*1.27**l*m),so:l?Math.round(6*1.27**l*m):0,g:Math.round(100*1.3**l*m)}},twLk=k=>S.stage<TWN[k].s?`${TWN[k].s}단계를 격추하면 지을 수 있어요`:k!=='hall'&&tL(k)>=tL('hall')?'지휘 본부를 먼저 올려 주세요':'',twOk=k=>{const c=twC(k);return tL(k)<TMX&&!twLk(k)&&have('wo')>=c.wo&&have('so')>=c.so&&gold()>=c.g};
 function twUp(k){if(!twOk(k))return;const c=twC(k);pay('wo',c.wo);if(c.so)pay('so',c.so);S.spent+=c.g;if(TWN[k].r&&!tL(k))S.tc[k]=Date.now();S.tw[k]=tL(k)+1;cnt('up');save()}
 const twH=k=>tL(k)?clamp((Date.now()-num(S.tc[k]))/36e5,0,TCAP):0,twG=k=>TWN[k].r?Math.floor(twH(k)*twV(k)):0,twRdy=()=>Object.keys(TWN).filter(k=>twG(k)>0);
@@ -101,7 +101,7 @@ function plusBonus(b){for(const k of['life','ults','lvs','wing'])b[k]=num(b[k]);
  for(const[sl,,st]of SLOT){const e=eqG(sl);if(!e)continue;const m=(e.g+1)*(e.i>2?1.3:1),l=num(S.sl[sl]),q=GEAR[sl][e.i];if(st==='atk')b.atk+=m*.08+l*.02;else b.hp+=m*10+l*3;addB(b,q[1],q[2]*(e.g+1));gOp(sl,e.i).forEach(([k,v],j)=>{if(e.g>j)addB(b,k,v)})}
  for(const i in SETG){const n=setN(+i);for(const[c,k,v]of SETG[i][2])if(n>=c)addB(b,k,v)}
  ['el_ele','el_poi','el_fire','el_ice','el_lit'].forEach((k,j)=>addB(b,k,.2*pl(6+j)));b.wing+=.5*pl(11);PILOTS.forEach((p,i)=>{const w=pl(i);if(w)for(let j=0;j<stp(p.id);j++)addB(b,p.st[j][0],p.st[j][1]*w)});
- for(const k in RES)if(RES[k].b)addB(b,RES[k].b[0],RES[k].b[1]*num(S.rs[k]));for(const k in TWN)if(TWN[k].b)addB(b,TWN[k].b[0],TWN[k].b[1]*tL(k));
+ for(const k in RES)if(RES[k].b)addB(b,RES[k].b[0],RES[k].b[1]*num(S.rs[k]));for(const k in TWN)if(TWN[k].b)addB(b,TWN[k].b[0],TWN[k].b[1]*tL(k));twBonus(b);
  ZOD.forEach((z,i)=>{if(awk()>=(i+1)*7)addB(b,z[1],z[2])});for(const s of SETS)if(S.gg['set_'+s[0]])addB(b,s[3],s[4]);const p=SPW();b.atk+=p*.02;b.hp+=p*5;squadBonus(b);foBonus(b);b.dr=Math.min(.7,b.dr);b.soft=Math.min(.6,b.soft);b.inv=Math.min(2.5,b.inv);return b}
 const power=()=>{const b=bonus();return Math.round(900*(1+b.atk)*(1+b.rate)*(1+b.crit)*(1+b.boss*.4)+b.hp*7+vs(S.wl)*18+vs(S.wa)*120+vs(S.ds)*25+sum(cEq().map(i=>cL(i)*CDS[i][1]*22)))};
 const WAC=[15,40,90],WAL=[5,8,10],waOk=k=>num(S.wa[k])<3&&WL(k)>=WAL[num(S.wa[k])]&&have('co')>=WAC[num(S.wa[k])];

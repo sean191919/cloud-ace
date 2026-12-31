@@ -9,7 +9,7 @@ function rlPick(){const Q=G.evq||(G.evq=[]),ev=Object.keys(G.W).find(k=>canEvo(k
  const a=[...Object.keys(G.W).filter(k=>G.W[k].n<WCAP).map(k=>[G.W[k].evo?1.4:2.4,'w',k]),...Object.keys(G.ps).filter(k=>G.ps[k]<5).map(k=>[1.3,'p',k])];if(!a.length)return{t:'x',k:'cash'};
  let s=sum(a.map(x=>x[0]))*R(),i=0;while((s-=a[i][0])>0&&i<a.length-1)i++;const[,t,k]=a[i];if(t==='p')return{t,k};
  const r=rarR(.07,.24,.62);return(G.W[k].n+1)%3===0&&left(k).length?{t:'b',k,b:pickOne(left(k)),r:Math.max(1,r),af:[]}:{t:'w',k,r,af:rndAf(k,r)}}
-const rlIc=c=>WEAP[c.k]?ic('weapons',WEAP[c.k].i):PAS[c.k]?ic('modules',PAS[c.k].i):ic('items',3);
+const rlIc=c=>c.t==='b'?brI(c.k,c.b):c.t==='e'?evoI(c.k):WEAP[c.k]?ic('weapons',WEAP[c.k].i):PAS[c.k]?ic('modules',PAS[c.k].i):ic('items',3);
 function rlTx(c){const w=WEAP[c.k];return c.t==='e'?[EVO[c.k][0],'초월 준비 끝! 이어서 갈래를 골라요']:c.t==='b'?[`${w.n} 돌파`,`<b class="up">${w.br[c.b][0]}</b> ${w.br[c.b][1]}`]:c.t==='w'?[`${w.n} ${G.W[c.k].n}단계`,afT(0,c.af).replace('<br>',', ')]:c.t==='p'?[PAS[c.k].n,`${G.ps[c.k]}/5단계, ${PAS[c.k].d}`]:['금화 주머니','금화 40']}
 function rlOpen(){const q=G.cq?.shift()||1,n=chN(q,1+.12*(G.ps.luck||0)+.2*pl(5)),it=[];G.chest--;G.rl={n};held=false;pid=null;
  const fill=[...Object.keys(G.W),...Object.keys(G.ps)].map(k=>rlIc({k}));for(let i=0;i<n;i++){const c=rlPick();if(c.t!=='e')grant(c);const[a,b]=rlTx(c);it.push({h:rlIc(c),a,b,r:c.r??1})}
