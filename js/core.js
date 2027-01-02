@@ -35,7 +35,7 @@ function addG(s,t,g,n=1){const k=s+''+t+'_'+g,fresh=!S.dx['g'+s+t];S.dx['g'+s+t]
 const isS=k=>!!GEAR[+k[1]].S,isEq=k=>S.eq[+k[0]]===k,bag=()=>Object.keys(S.inv).filter(k=>gC(k)>0).sort((a,b)=>+b.slice(3)-+a.slice(3)||+isS(b)-+isS(a)||(a<b?-1:1));
 /* 합성 재료: 완전히 같은 장비이거나(1) 같은 부위의 그 등급 아무거나(0). 끼운 장비와 S급은 맨 나중에 쓴다 */
 function mgI(k){const p=gP(k);if(p.g>=(GEAR[p.t].S?GMAX:GMAX-1))return null;const[mg,n,same]=MG[p.g],ks=(same?[k.slice(0,3)+mg]:bag().filter(x=>x[0]===k[0]&&+x.slice(3)===mg)).sort((a,b)=>isEq(a)-isEq(b)||isS(a)-isS(b)||gC(b)-gC(a)),use=[];let left=n,ha=0;for(const x of ks){const q=Math.max(0,gC(x)-(x===k?1:0)-(isEq(x)&&x!==k?1:0));ha+=q;const t=Math.min(q,left);if(t){use.push([x,t]);left-=t}}return{mg,n,same,use,ha,ok:!left,to:k.slice(0,3)+(p.g+1)}}
-function mgDo(k){const q=mgI(k);if(!q?.ok||gC(k)<1)return null;const on=isEq(k);S.inv[k]--;for(const[x,n]of q.use)S.inv[x]-=n;const p=gP(q.to);addG(p.s,p.t,p.g);if(on)S.eq[p.s]=q.to;for(const x in S.inv)if(S.inv[x]<1)delete S.inv[x];cnt('merge');return q.to}
+function mgDo(k,use){const q=mgI(k);if(!q?.ok||gC(k)<1)return null;const on=isEq(k);S.inv[k]--;for(const[x,n]of use||q.use)S.inv[x]-=n;const p=gP(q.to);addG(p.s,p.t,p.g);if(on)S.eq[p.s]=q.to;for(const x in S.inv)if(S.inv[x]<1)delete S.inv[x];cnt('merge');return q.to}
 /* 한꺼번에: 영웅까지만(윗등급은 직접 고르게) */
 function mgAll(){const o={};for(let i=0;i<999;i++){const k=bag().filter(k=>+k.slice(3)<3&&mgI(k)?.ok).sort((a,b)=>+a.slice(3)-+b.slice(3))[0];if(!k)break;const t=mgDo(k);o[t]=num(o[t])+1}return Object.keys(o).filter(k=>gC(k)>0).map(k=>({g:k,n:Math.min(o[k],gC(k))})).sort((a,b)=>+b.g.slice(3)-+a.g.slice(3))}
 /* 되돌리기: +단계는 같은 색 처음으로 돌아가고 들어간 재료를 돌려준다 [원작] */
