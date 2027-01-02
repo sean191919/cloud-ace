@@ -44,6 +44,8 @@ const mgB=k=>{const g=+k.slice(3);return g>3&&g<6?3:g>6&&g<10?6:g>10&&g<14?10:0}
 function mgBack(k){const b=mgB(k),p=gP(k);if(!b||gC(k)<1)return null;const on=isEq(k),o=[];S.inv[k]--;if(!S.inv[k])delete S.inv[k];const T=k.slice(0,3)+b;S.inv[T]=gC(T)+1;o.push({g:T,n:1});let n=0;for(let g=b;g<p.g;g++)n+=MG[g][1];const M=k.slice(0,3)+MG[b][0];S.inv[M]=gC(M)+n;o.push({g:M,n});if(on)S.eq[p.s]=T;save();return o}
 const gScore=k=>{const p=gP(k);return p.g*10+(GEAR[p.t].S?14:0)},gBest=s=>bag().filter(k=>+k[0]===s).sort((a,b)=>gScore(b)-gScore(a))[0];
 const gOpts=k=>{const p=gP(k);if(GEAR[p.t].S)return GOSX[p.t][p.s].map((o,i)=>[o,[2,3,6,10,14][i],p.g>=[2,3,6,10,14][i]]);const[a,b]=GOP[p.t][p.s];return[[a,3,p.g>=3],[b,6,p.g>=6],[[a[0],a[0]==='shd'?-4:+(a[1]*.6).toFixed(3)],10,p.g>=10]]};
+/* 지금 낀 것보다 좋은 장비 */
+const gUp=s=>{const b=gBest(s),k=S.eq[s];return b&&b!==k&&(!k||gScore(b)>gScore(k))?b:''};
 const slOk=s=>{const l=S.sl[s],c=SLC(l);return l<gCap(s)&&have('gold')>=c.g&&have('b'+s)>=c.b};
 function slUp(s){if(!slOk(s))return false;const c=SLC(S.sl[s]);S.cur.gold-=c.g;S.cur['b'+s]-=c.b;S.sl[s]++;cnt('enh');return true}
 
