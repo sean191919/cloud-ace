@@ -76,6 +76,14 @@ const SND={
  tear:[.2,.6,.9,k=>{k.n('bandpass',1200,7500,1.4,0,.28,1.4,{a:.04});[79,84,91].forEach((m,i)=>bell(k,m,.22+i*.05,.6,.6))},0],
  merge:[.1,.58,.9,k=>{k.o('square',240,120,0,.06,.6);sub(k,170,50,0,.2,1.2);k.n('bandpass',3200,2400,3,0,.12,1);k.o('triangle',1900,1880,0,.4,.5);[79,84,91].forEach((m,i)=>bell(k,m,.12+i*.05,.5,.6))},.02],
  build:[.1,.5,.8,k=>{for(const t of[0,.13,.26]){k.o('square',300,140,t,.05,.5);k.n('bandpass',2400,1600,2.5,t,.07,.9)}[76,83,88].forEach((m,i)=>bell(k,m,.4+i*.05,.35,.6))},.02],
+ /* 축제: 다트 던지기와 꽂히기, 흙 파기, 드릴, 심지, 주사위 */
+ whip:[.06,.42,.24,(k,i)=>{k.n('bandpass',600+i*200,5600,1.6,0,.18,1.1,{a:.05});k.o('sine',300,900,0,.14,.3,{a:.04})},.06,3],
+ stick:[.06,.6,.3,k=>{k.n('bandpass',2400,500,1.2,0,.05,1.4);sub(k,230,90,0,.12,1.2);for(let i=0;i<4;i++)k.o('triangle',260-i*12,240,.05+i*.045,.04,.3-i*.06)},.06,2],
+ dirt:[.07,.55,.36,(k,i)=>{k.n('lowpass',1700-i*200,260,1.1,0,.16,1.5);sub(k,130-i*10,48,0,.14,1.1);dust(k,.1,9,.5,.2)},.09,3,1.2],
+ pick:[.07,.5,.34,(k,i)=>{k.o('triangle',1900+i*260,1860+i*260,0,.22,.5);k.o('square',900,300,0,.03,.5);k.n('bandpass',3200,1500,2,0,.05,1);sub(k,180,60,0,.1,.9)},.06,3],
+ fuse:[.1,.4,.3,k=>{k.n('highpass',4200,6500,.9,0,.26,.5);k.o('square',1050,1040,0,.05,.5)},0],
+ dice:[.05,.55,.16,(k,i)=>{k.o('square',700-i*90,260,0,.03,.6);k.n('bandpass',2300-i*250,1200,2.4,0,.05,1.2);sub(k,240-i*20,90,0,.07,.9)},.12,4,1.1],
+ boing:[.05,.4,.2,k=>{k.o('sine',300,780,0,.11,.9);k.o('triangle',600,1500,0,.07,.25)},.02],
  /* 초월 큐브: 돌아가는 소리, 그리고 노랑 빨강 보라 순서로 커지는 소리 */
  spin:[.03,.34,.15,k=>{k.n('bandpass',700,2600,1.5,0,.1,1,{a:.03});k.o('triangle',520,780,0,.05,.6);k.o('sine',190,90,0,.07,.8)},0],
  cube1:[.3,.8,1.5,k=>{k.n('lowpass',6500,90,.8,0,.7,1.1);sub(k,165,32,0,.6,1.6);stab(k,[60,64,67,72],.02,.7,.15,4200);[84,88,91,96].forEach((m,i)=>bell(k,m,.08+i*.05,.7,.4))},0,1,.9],
@@ -157,7 +165,8 @@ function audio(){if(!S.snd&&!S.mus)return;try{if(!AC){AC=new(window.AudioContext
  if(AC.state!=='running')AC.resume().catch(()=>{})}catch{AC=null}}
 /* 경험치를 이어서 먹으면 음이 한 칸씩 올라간다 */
 let gemN=0,gemT=0,vc=0;const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
-function sfx(k,p=1,v=1){if(!AC||!S.snd||AC.state!=='running'||!BUF[k]?.length)return;const n=AC.currentTime,d=SND[k];if(n-(last[k]??-9)<d[0]||(vc>26&&d[1]<.5))return;last[k]=n;let r=1+(Math.random()*2-1)*d[4];if(k==='gem'){gemN=n-gemT<.6?Math.min(PENTA.length-1,gemN+1):0;gemT=n;r=2**((PENTA[gemN]-7)/12)}r*=p;
+let muteS=0;
+function sfx(k,p=1,v=1){if(muteS||!AC||!S.snd||AC.state!=='running'||!BUF[k]?.length)return;const n=AC.currentTime,d=SND[k];if(n-(last[k]??-9)<d[0]||(vc>26&&d[1]<.5))return;last[k]=n;let r=1+(Math.random()*2-1)*d[4];if(k==='gem'){gemN=n-gemT<.6?Math.min(PENTA.length-1,gemN+1):0;gemT=n;r=2**((PENTA[gemN]-7)/12)}r*=p;
  try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[k][Math.random()*BUF[k].length|0];s.playbackRate.value=r;g.gain.value=d[1]*v;s.connect(g).connect(outS);vc++;s.onended=()=>{vc--};s.start();const q=DUCK[k];if(q){dkM.gain.cancelScheduledValues(n);dkM.gain.setTargetAtTime(q,n,.008);dkM.gain.setTargetAtTime(1,n+.06+(1-q)*.35,.13)}}catch{}}
 function playM(k){const n=AC.currentTime;if(srcM){const s=srcM,g=gM;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,.15);for(const x of s)x.stop(n+.9);srcM=null}nowM=k;if(!k)return;const[a,b]=LOOP[k],t=n+.04;gM=AC.createGain();gM.gain.setValueAtTime(0,n);gM.gain.linearRampToValueAtTime(1,n+.3);gM.connect(lpM);hM=AC.createGain();hM.gain.value=.5;htV=-1;hM.connect(gM);srcM=[a,b].filter(Boolean).map((x,i)=>{const s=AC.createBufferSource();s.buffer=x;s.loop=true;s.connect(i?hM:gM);s.start(t);return s})}
 /* 매 프레임: 지금 화면에 맞는 곡인지 보고 바뀔 때만 손댄다. 손을 떼거나 카드를 고르는 동안은 먹먹하게 */

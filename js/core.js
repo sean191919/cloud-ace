@@ -6,11 +6,12 @@ const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),dayK
 
 /* ---------- 저장: 9판까지의 기록(cloud-ace-1)은 건드리지 않고 새 자리에 적는다 ---------- */
 const KEY='cloud-ace-10';
-const blank=()=>({v:10,at:0,born:Date.now(),cur:{en:30,gold:3000,gem:900,core:1,coin:60,ke:2,ka:2,kt:1,ko:2,kg:2,tk:10,tc:0,rb:0,b0:20,b1:20,b2:20,b3:20,b4:20},enT:Date.now(),
+const blank=()=>({v:10,at:0,born:Date.now(),cur:{en:30,gold:3000,gem:900,core:1,coin:60,ke:2,ka:2,kt:1,ko:2,kq:1,kg:2,tk:10,tc:0,rb:0,b0:20,b1:20,b2:20,b3:20,b4:20},enT:Date.now(),
  inv:{'00_0':1,'21_0':1},eq:{0:'00_0',2:'21_0'},sl:[1,1,1,1,1],hl:1,st:{},stG:0,qp:0,wp:{gun:1},mt:['gun','',''],pi:{0:1},pl:{0:1},dr:{},pilot:0,plane:0,ps:[0],dq:[],tr:{},trN:0,rs:{},ch:0,wv:{},cb:{},pity:{top:0,ace:0,inv:0},tow:0,dl:{},sv:0,tut:0,
- pat:Date.now(),day:{k:0,c:{},g:{},d:{}},car:{c:{},g:{}},tot:{},dx:{},short:0,snd:1,mus:1,shake:1,slow:1,sns:1,bs:{},bt:0,pg:0,fg:{},ac:{},pt:{},pq:[],pe:{},pet:-1,pa:[],rl:{},cc:{},wb:{},ev:{},pz:{n:0,b:0}});
+ pat:Date.now(),day:{k:0,c:{},g:{},d:{}},car:{c:{},g:{}},tot:{},dx:{},short:0,snd:1,mus:1,shake:1,slow:1,sns:1,bs:{},bt:0,pg:0,fg:{},ac:{},pt:{},pq:[],pe:{},pet:-1,pa:[],rl:{},cc:{},wb:{},ev:{},pz:{n:0,b:0},fb:{},wn:12});
 const lget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-function fix(d){const b=blank(),o={...b,...(d&&d.v===10?d:{})};for(const k of['cur','inv','eq','wp','pi','pl','dr','tr','rs','wv','cb','pity','dl','tot','dx','st','bs','fg','ac','pt','pe','rl','cc','wb','ev','pz'])o[k]={...(['cur','pity'].includes(k)?b[k]:{}),...(o[k]||{})};for(const k in o.cur)o.cur[k]=num(o.cur[k]);for(let i=0;i<5;i++)o.sl[i]=clamp(num(o.sl[i])|0,1,LVMAX);o.day={k:0,c:{},g:{},d:{},...o.day};o.car={c:{},g:{},...o.car};return o}
+function fix(d){const b=blank(),o={...b,...(d&&d.v===10?d:{})};for(const k of['cur','inv','eq','wp','pi','pl','dr','tr','rs','wv','cb','pity','dl','tot','dx','st','bs','fg','ac','pt','pe','rl','cc','wb','ev','pz','fb'])o[k]={...(['cur','pity'].includes(k)?b[k]:{}),...(o[k]||{})};/* 15웨이브 시절 기록은 12웨이브에 맞춰 옮긴다 */
+ if(d&&num(d.wn)<12)for(const n in o.wv){const N=wvN(+n),O=rush(+n)?10:15;o.wv[n]=+n<=num(o.ch)?N:Math.min(N-1,Math.floor(num(o.wv[n])*N/O))}o.wn=12;for(const k in o.cur)o.cur[k]=num(o.cur[k]);for(let i=0;i<5;i++)o.sl[i]=clamp(num(o.sl[i])|0,1,LVMAX);o.day={k:0,c:{},g:{},d:{},...o.day};o.car={c:{},g:{},...o.car};return o}
 let S=fix(lget(KEY)),saveOk=true,cRef=null,cOn=false,cT=0;
 function save(){S.at=Date.now();saveOk=lset(KEY,S);if(cOn&&!cT)cT=setTimeout(()=>{cT=0;cRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},2500)}
 /* 클로드 페이지에서 열면 계정에도 적는다. 더 나중에 적은 기록을 쓴다 */
@@ -50,10 +51,13 @@ function slUp(s){if(!slOk(s))return false;const c=SLC(S.sl[s]);S.cur.gold-=c.g;S
 const starOf=(n,T)=>{let s=0;for(const c of T){if(n<c)break;n-=c;s++}return[s,n,T[s]||0]},wS=k=>starOf(num(S.wp[k]),WSTAR),piS=i=>starOf(num(S.pi[i]),PSTAR),plS=i=>starOf(num(S.pl[i]),PSTAR),drS=i=>starOf(num(S.dr[i]),DSTAR);
 
 /* ---------- 상자 ---------- */
-const PRk=['w','S','h','r','f','n'];
+const pullPl=()=>{const i=1+(R()*5|0);S.pl[i]=num(S.pl[i])+1;return{pl:i,r:4,fresh:S.pl[i]===1}};
+/* 하루 또는 닷새마다 한 번은 무료 [원작] */
+const freeB=b=>!!BOX[b].fr&&Date.now()-num(S.fb[b])>=BOX[b].fr*864e5;
 function pull1(b){const B=BOX[b],P=S.pity;
- if(B.inv){P.inv=num(P.inv)+1;const q=R()*100,pl=P.inv%10===0||q<14;if(pl){const i=1+(R()*5|0);S.pl[i]=num(S.pl[i])+1;return{pl:i,r:4,fresh:S.pl[i]===1}}if(q<44&&S.ch>=OPEN.drone){const i=R()*7|0;S.dr[i]=num(S.dr[i])+1;return{dr:i,r:3,fresh:S.dr[i]===1}}const i=R()*12|0;S.pi[i]=num(S.pi[i])+1;return{pi:i,r:i>5?4:3,fresh:S.pi[i]===1}}
- if(b==='prt'){const k=pick(Object.keys(SK)),a=ptS(k)[0];S.pt[k]=num(S.pt[k])+1;const t=ptS(k)[0];return{pt:k,r:t>a&&t%2===0?4:3,fresh:S.pt[k]===1,up:t>a}}
+ if(B.inv){P.inv=num(P.inv)+1;const q=R()*100;if(P.inv>9||q<B.p[0]){P.inv=0;return pullPl()}if(q>=B.p[0]+B.p[1]){const[c,n]=pick([['coin',60],['rb',30],['gold',3000],['b'+(R()*5|0),40]]);S.cur[c]=have(c)+n;return{c,n,r:1}}if(R()<.4&&S.ch>=OPEN.drone){const i=R()*7|0;S.dr[i]=num(S.dr[i])+1;return{dr:i,r:3,fresh:S.dr[i]===1}}const i=R()*12|0;S.pi[i]=num(S.pi[i])+1;return{pi:i,r:i>5?4:3,fresh:S.pi[i]===1}}
+ if(B.q){let q=R()*100,i=0;while(i<6&&(q-=B.q[i])>=0)i++;const T=b+'t';P[T]=num(P[T])+1;if(P[T]>9&&i>B.ten)i=B.ten;if(i<=B.ten)P[T]=0;if(!i)return pullPl();if(i===6&&b==='prt'&&R()<46.8/76.8){S.cur.rb=have('rb')+PRB;return{c:'rb',n:PRB,r:0}}
+  const k=pick(Object.keys(SK)),n=PQ[i][1],a=ptS(k)[0],old=num(S.pt[k]);S.pt[k]=old+n;const t=ptS(k)[0];return{pt:k,n,r:[0,5,5,4,3,2,1][i],q:i,fresh:!old,up:t>a}}
  if(b==='egg'){const i=R()*6|0,a=peS(i)[0];S.pe[i]=num(S.pe[i])+1;if(S.pet<0)S.pet=i;return{pe:i,r:a?3:4,fresh:!a}}
  P[b]=num(P[b])+1;P[b+'t']=num(P[b+'t'])+1;if(b==='eli'&&P.eli%20===0){S.cur.ka=have('ka')+1;P.k20=1}let q=R()*100,r=0;while(r<5&&(q-=B.p[r])>=0)r++;
  if(B.ten<5){const lim=B.ten===3?2:4;if(P[b+'t']>=10&&r>lim)r=lim;if(r<=lim)P[b+'t']=0}
@@ -61,12 +65,12 @@ function pull1(b){const B=BOX[b],P=S.pity;
  if(r===0){const k=pick(Object.keys(WPN));S.wp[k]=num(S.wp[k])+1;return{w:k,r:5,fresh:S.wp[k]===1}}
  const g=[0,3,3,2,1,0][r];return{...addG(R()*5|0,r===1?pick(SSET):R()*4|0,g),r:r===1?4:g}}
 /* 열쇠를 먼저 쓰고 모자란 만큼 보석을 쓴다 */
-const bxC=(b,n)=>{const k=Math.min(n,have(BOX[b].key));return{k,gem:(n-k)*BOX[b].gem}};
-function pullN(b,n,free){if(!free){const c=bxC(b,n);if(have('gem')<c.gem)return null;S.cur[BOX[b].key]-=c.k;S.cur.gem-=c.gem}const o=[];S.pity.k20=0;for(let i=0;i<n;i++)o.push(pull1(b));cnt('box',n);save();return o}
+const bxC=(b,n)=>{if(n<2&&freeB(b))return{k:0,gem:0,f:1};const k=Math.min(n,have(BOX[b].key));return{k,gem:(n-k)*BOX[b].gem}};
+function pullN(b,n,free){if(!free){const c=bxC(b,n);if(have('gem')<c.gem)return null;if(c.f)S.fb[b]=Date.now();S.cur[BOX[b].key]-=c.k;S.cur.gem-=c.gem}const o=[];S.pity.k20=0;for(let i=0;i<n;i++)o.push(pull1(b));cnt('box',n);save();return o}
 
 /* ---------- 특성과 연구 ---------- */
 const trL=i=>num(S.tr[i]),trPool=ace=>TR.map((t,i)=>i).filter(i=>trL(i)<TMAX[TR[i][1]]&&(ace?TR[i][1]>2:TR[i][1]<3));
-function trDraw(ace){const P=trPool(ace);if(!P.length)return null;if(ace){if(!pay({core:1}))return null}else{if(!pay({gold:TRC(S.trN)}))return null;S.trN++}const q=R(),w=ace?(q<.3?4:3):q<.5?0:q<.83?1:2;let c=P.filter(i=>TR[i][1]===w);if(!c.length)c=P;const i=pick(c);S.tr[i]=trL(i)+1;cnt('trait');let core=0;if(!ace&&S.trN%TRCORE===0){S.cur.core=have('core')+1;core=1}save();return{i,l:S.tr[i],core}}
+function trDraw(ace){const P=trPool(ace);if(!P.length)return null;if(ace){if(!pay({core:1}))return null}else{if(!pay({gold:TRC(S.trN)}))return null;S.trN++}const q=R(),w=ace?(q<TRWA?4:3):q<TRW[0]?0:q<TRW[1]?1:2,an=TR.reduce((a,t,i)=>a+(t[1]>2?trL(i):0),0),fx1=ace?TR2[an]:TR1[S.trN-1];let c=P.filter(i=>TR[i][1]===w);if(!c.length)c=P;const i=P.includes(fx1)?fx1:pick(c);S.tr[i]=trL(i)+1;cnt('trait');let core=0;if(!ace&&S.trN%TRCORE===0){S.cur.core=have('core')+1;core=1}save();return{i,l:S.tr[i],core}}
 const rsL=k=>num(S.rs[k]),rsN=()=>Object.values(S.rs).reduce((a,b)=>a+num(b),0),rsOk=k=>{const c=RSC(rsL(k));return rsL(k)<RSMAX&&have('gold')>=c.g&&have('rb')>=c.rb};
 function rsUp(k){if(!rsOk(k))return false;const c=RSC(rsL(k));S.cur.gold-=c.g;S.cur.rb-=c.rb;S.rs[k]=rsL(k)+1;cnt('rs');return true}
 
@@ -92,11 +96,11 @@ function power(b=stat()){const el=['phy','fire','ice','ele','lit','poi'].reduce(
 /* ---------- 순찰: 12시간까지 쌓인다 ---------- */
 const PATH=8,patH=()=>clamp((Date.now()-S.pat)/36e5,0,PATH),patR=(h=patH())=>{const c=Math.max(1,S.ch),m=1+num(stat().patrol);return{gold:Math.floor((2700+500*c)*h*m),b:Math.floor((22+8*c)*h*m),rb:S.ch>=OPEN.rs?Math.floor((8+1.6*c)*h*m):0,coin:Math.floor((12+2.5*c)*h*m),ke:Math.floor(h/4*m)}};
 /* ---------- 스테이지 보상 ---------- */
-const runGold=(n,w)=>Math.round((2500+600*n)*(w/15)**1.2),runR=(n,w,g=0)=>({gold:runGold(n,w)+g,b:Math.round((25+9*n)*w/15),rb:S.ch>=OPEN.rs?Math.round((10+1.6*n)*w/15):0,coin:Math.round((15+2.5*n)*w/15),ke:w>=wvN(n)?2:w>=wvN(n)*.6?1:0,gem:w>=wvN(n)?20:0});
-const cbR=(n,i)=>[{gem:60,ke:2,b:60,gold:1000},{gem:80,ka:2,gold:1000+300*n},{gem:150,ka:3,kt:1,...(n%5===0?{kp:2,core:1}:{})}][i],cbN=(n,i)=>num(S.wv[n])>=(rush(n)?[4,7,10]:[5,10,15])[i]&&!S.cb[n+'_'+i];
+const runGold=(n,w)=>Math.round((2500+600*n)*(w/15)**1.2),runR=(n,w,g=0)=>({gold:runGold(n,w)+g,b:Math.round((25+9*n)*w/15),rb:S.ch>=OPEN.rs?Math.round((10+1.6*n)*w/15):0,coin:Math.round((15+2.5*n)*w/15),ke:w>14.9?2:w>=9?1:0,gem:w>14.9?20:0}); // w는 그 판을 15로 본 진행도
+const cbR=(n,i)=>[{gem:60,ke:2,b:60,gold:1000},{gem:80,ka:2,gold:1000+300*n},{gem:150,ka:3,kt:1,kq:1,...(n%5===0?{kp:2,core:1}:{})}][i],cbN=(n,i)=>num(S.wv[n])>=[...midW(n),wvN(n)][i]&&!S.cb[n+'_'+i];
 /* 스테이지 별 3개 [원작]: 클리어, 부활 없이, 체력 가득. 3개마다 보상 */
 const stAll=()=>Object.values(S.st).reduce((a,b)=>a+(b&1)+(b>>1&1)+(b>>2&1),0),stR=i=>({gem:[10,20,30][i%3]*3,...[{b:100},{ke:5},{ka:1},{kt:1},{rb:80},{core:1}][i%6]});
 /* 한눈에 할 일이 있는지 */
-const bxO=b=>({inv:OPEN.inv,prt:OPEN.prt,egg:OPEN.egg})[b]??OPEN.box,redGear=()=>[0,1,2,3,4].some(slOk)||[0,1,2,3,4].some(s=>{const b=gBest(s);return b&&b!==S.eq[s]&&gScore(b)>gScore(S.eq[s]||'00_0')+.1})||bag().some(k=>mgI(k)?.ok),redBox=()=>S.ch>=OPEN.box&&Object.keys(BOX).some(b=>S.ch>=bxO(b)&&have(BOX[b].key)>0),redTech=()=>S.ch>=OPEN.tech&&((have('gold')>=TRC(S.trN)&&trPool(0).length>0)||(have('core')>0&&trPool(1).length>0)||(S.ch>=OPEN.rs&&Object.keys(SK).some(rsOk)));
+const bxO=b=>({inv:OPEN.inv,prt:OPEN.prt,qtm:OPEN.prt,egg:OPEN.egg})[b]??OPEN.box,redGear=()=>[0,1,2,3,4].some(slOk)||[0,1,2,3,4].some(s=>{const b=gBest(s);return b&&b!==S.eq[s]&&gScore(b)>gScore(S.eq[s]||'00_0')+.1})||bag().some(k=>mgI(k)?.ok),redBox=()=>S.ch>=OPEN.box&&Object.keys(BOX).some(b=>S.ch>=bxO(b)&&(have(BOX[b].key)>0||freeB(b))),redTech=()=>S.ch>=OPEN.tech&&((have('gold')>=TRC(S.trN)&&trPool(0).length>0)||(have('core')>0&&trPool(1).length>0)||(S.ch>=OPEN.rs&&Object.keys(SK).some(rsOk)));
 const dayP=()=>DAY.reduce((a,[k,,n,p])=>a+(num(S.day.c[k])>=n?p:0),0),carV=j=>[S.ch,power(),num(S.tot.enh),S.trN,rsN(),num(S.tot.box)][j],carN=()=>{let n=0;for(const r of CAR)for(let j=0;j<6;j++)if(r[j+1]&&S.car.c[r[0]+'_'+j])n++;return n*10};
 const redDay=()=>{today();return DAYR.some(([p],i)=>dayP()>=p&&!S.day.g[i])},redCar=()=>{for(const r of CAR)for(let j=0;j<6;j++)if(r[j+1]&&carV(j)>=r[j+1]&&!S.car.c[r[0]+'_'+j])return true;return CARR.some(([p],i)=>carN()>=p&&!S.car.g[i])};
